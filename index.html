@@ -139,27 +139,40 @@
 
             <!-- Replay Sealed Envelope Button (Only visible once opened) -->
             <button id="btnSealAgain" type="button" title="Fold back into envelope" class="hidden items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-full text-xs font-medium text-parchment-200 hover:text-champagne-200 active:scale-95 bg-espresso-950/80 hover:bg-espresso-850/90 border border-champagne-300/25 backdrop-blur-md shadow-md transition cursor-pointer [touch-action:manipulation]">
-                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <svg class="w-3.5 h-3.5 shrink-0 text-champagne-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="2" y="4" width="20" height="16" rx="2"></rect>
                     <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
                 </svg>
                 <span>Seal</span>
             </button>
 
-            <!-- Mellow Soft Piano Audio Toggle -->
-            <button id="btnSound" type="button" title="Toggle soft piano notes" class="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-full text-xs font-medium text-parchment-200 hover:text-champagne-200 active:scale-95 bg-espresso-950/80 hover:bg-espresso-850/90 border border-champagne-300/25 backdrop-blur-md shadow-md transition cursor-pointer [touch-action:manipulation]">
-                <svg id="iconSoundOn" class="w-3.5 h-3.5 shrink-0 text-champagne-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-                </svg>
-                <svg id="iconSoundOff" class="w-3.5 h-3.5 shrink-0 hidden text-parchment-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-                    <line x1="23" y1="9" x2="17" y2="15"></line>
-                    <line x1="17" y1="9" x2="23" y2="15"></line>
-                </svg>
-                <span id="soundLabel">Sound</span>
-            </button>
+            <!-- Mellow Soft Piano & Calm Beach Audio Controls (Mute Toggle + Custom Dark-Gold Slider) -->
+            <div class="inline-flex items-center gap-2.5 min-h-[40px] px-3.5 py-1.5 rounded-full bg-espresso-950/80 border border-champagne-300/25 backdrop-blur-md shadow-md">
+                <button id="btnSound" type="button" title="Mute or unmute beach music & piano" aria-label="Toggle sound" class="inline-flex items-center justify-center p-1 rounded-full text-parchment-200 hover:text-champagne-200 active:scale-95 transition cursor-pointer [touch-action:manipulation]">
+                    <svg id="iconSoundOn" class="w-4 h-4 shrink-0 text-champagne-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                    </svg>
+                    <svg id="iconSoundOff" class="w-4 h-4 shrink-0 hidden text-parchment-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                        <line x1="23" y1="9" x2="17" y2="15"></line>
+                        <line x1="17" y1="9" x2="23" y2="15"></line>
+                    </svg>
+                    <span id="soundLabel" class="sr-only">Sound On</span>
+                </button>
+
+                <!-- Custom Dark Espresso & Champagne-Gold Range Track (Consistent across Android & Desktop) -->
+                <div class="group relative flex items-center w-20 sm:w-24 h-7 select-none">
+                    <div class="w-full h-1.5 rounded-full bg-espresso-800/95 border border-champagne-300/20 overflow-hidden pointer-events-none shadow-inner">
+                        <div id="volumeFill" class="h-full rounded-full bg-gradient-to-r from-champagne-600 via-champagne-400 to-champagne-200 transition-[width] duration-75" style="width: 75%;"></div>
+                    </div>
+                    <div id="volumeThumb" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-champagne-200 border-2 border-espresso-950 shadow-[0_0_10px_rgba(212,168,106,0.7)] pointer-events-none transition-[left,transform,opacity] duration-75 group-hover:scale-110" style="left: calc(7px + (100% - 14px) * 0.75);"></div>
+                    <input id="volumeSlider" type="range" min="0" max="100" value="75" aria-label="Sound volume" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer [touch-action:none]">
+                </div>
+
+                <span id="volumeValue" class="text-[11px] tabular-nums text-champagne-200/90 min-w-[2.1rem] text-right select-none">75%</span>
+            </div>
         </div>
     </header>
 
@@ -527,44 +540,164 @@
             };
 
             /* ================================================================
-             * 1. MELLOW FELT-PIANO AUDIO ENGINE (Whisper-quiet & Warm)
+             * 1. CALM BEACH MUSIC, OCEAN WAVES & WARM FELT-PIANO ENGINE
+             *    Procedural slow coastal chords, twilight melody & gentle surf
+             *    routed through a shared master volume slider & soft limiter.
              * ================================================================ */
             const MellowAudio = (() => {
                 let enabled = true;
+                let volumePercent = 75;
+                let lastNonZeroVolume = 75;
                 let initialized = false;
-                let synth = null;
-                let filter = null;
+                let beachStarted = false;
+                let beachLoopTimer = null;
+                let melodyTimers = [];
+                let barIndex = 0;
+
+                let limiter = null;
+                let masterGain = null;
+                let reverb = null;
                 let delay = null;
+                let keysFilter = null;
+                let fxSynth = null;
+                let beachChordSynth = null;
+                let beachMelodySynth = null;
+                let waveNoise = null;
+                let waveFilter = null;
+                let waveGain = null;
+                let waveFreqLfo = null;
+                let waveAmpLfo = null;
+
+                // Dreamy, slow twilight-beach chord progression (Dmaj9 -> Bm9 -> Gmaj9 -> A6sus4)
+                const BEACH_PROGRESSION = [
+                    {
+                        chords: ['D3', 'A3', 'C#4', 'E4', 'F#4'],
+                        melody: ['A4', 'F#4', 'E4']
+                    },
+                    {
+                        chords: ['B2', 'F#3', 'A3', 'C#4', 'D4'],
+                        melody: ['F#4', 'D4', 'E4']
+                    },
+                    {
+                        chords: ['G2', 'D3', 'F#3', 'A3', 'B3'],
+                        melody: ['B4', 'A4', 'F#4']
+                    },
+                    {
+                        chords: ['A2', 'E3', 'F#3', 'B3', 'C#4'],
+                        melody: ['E4', 'F#4', 'A4']
+                    }
+                ];
+
+                function computeGain(pct) {
+                    if (!enabled || pct <= 0) return 0;
+                    const norm = Math.max(0, Math.min(1, pct / 100));
+                    // Smooth perceptual volume curve with generous headroom (protected by limiter)
+                    return Math.pow(norm, 1.45) * 1.35;
+                }
+
+                function applyMasterGain(rampTime = 0.12) {
+                    if (!masterGain || typeof Tone === 'undefined') return;
+                    try {
+                        const target = computeGain(volumePercent);
+                        masterGain.gain.cancelScheduledValues(Tone.now());
+                        masterGain.gain.rampTo(target, rampTime);
+                    } catch (err) {
+                        // Ignore scheduling errors if audio context is suspended
+                    }
+                }
 
                 function ensureInit() {
                     if (initialized) return true;
                     if (typeof Tone === 'undefined') return false;
                     try {
-                        filter = new Tone.Filter({
-                            type: 'lowpass',
-                            frequency: 560,
-                            rolloff: -24,
-                            Q: 0.6
-                        }).toDestination();
+                        limiter = new Tone.Limiter(-2).toDestination();
+                        masterGain = new Tone.Gain(computeGain(volumePercent)).connect(limiter);
+
+                        // Lush, lightweight freeverb + subtle echo for warm sunset-beach space
+                        reverb = new Tone.Freeverb({
+                            roomSize: 0.72,
+                            dampening: 1700,
+                            wet: 0.30
+                        }).connect(masterGain);
 
                         delay = new Tone.FeedbackDelay({
                             delayTime: '4n.',
-                            feedback: 0.22,
-                            wet: 0.26
-                        }).connect(filter);
+                            feedback: 0.25,
+                            wet: 0.22
+                        }).connect(reverb);
 
-                        synth = new Tone.PolySynth(Tone.Synth, {
+                        keysFilter = new Tone.Filter({
+                            type: 'lowpass',
+                            frequency: 980,
+                            rolloff: -12,
+                            Q: 0.55
+                        }).connect(delay);
+
+                        // 1) Interactive warm felt-piano voice (clearer & fuller)
+                        fxSynth = new Tone.PolySynth(Tone.Synth, {
                             maxPolyphony: 8,
                             oscillator: { type: 'triangle' },
                             envelope: {
-                                attack: 0.14,
-                                decay: 1.4,
-                                sustain: 0.25,
+                                attack: 0.08,
+                                decay: 1.5,
+                                sustain: 0.28,
                                 release: 2.8
                             }
-                        }).connect(delay);
+                        }).connect(keysFilter);
+                        fxSynth.volume.value = -7;
 
-                        synth.volume.value = -23;
+                        // 2) Slow, mellow sunset-beach electric-felt chords
+                        beachChordSynth = new Tone.PolySynth(Tone.Synth, {
+                            maxPolyphony: 10,
+                            oscillator: { type: 'sine' },
+                            envelope: {
+                                attack: 0.35,
+                                decay: 2.2,
+                                sustain: 0.42,
+                                release: 4.2
+                            }
+                        }).connect(keysFilter);
+                        beachChordSynth.volume.value = -10;
+
+                        // 3) Sparse, calm twilight shoreline melody notes
+                        beachMelodySynth = new Tone.PolySynth(Tone.Synth, {
+                            maxPolyphony: 4,
+                            oscillator: { type: 'sine' },
+                            envelope: {
+                                attack: 0.05,
+                                decay: 1.9,
+                                sustain: 0.12,
+                                release: 2.6
+                            }
+                        }).connect(delay);
+                        beachMelodySynth.volume.value = -12;
+
+                        // 4) Gentle rolling pink-noise ocean waves
+                        waveGain = new Tone.Gain(0.08).connect(masterGain);
+                        waveFilter = new Tone.Filter({
+                            type: 'lowpass',
+                            frequency: 300,
+                            rolloff: -12,
+                            Q: 0.7
+                        }).connect(waveGain);
+
+                        waveNoise = new Tone.Noise('pink').connect(waveFilter);
+
+                        // Slow ~12-second breathing tide swell for both brightness and level
+                        waveFreqLfo = new Tone.LFO({
+                            frequency: 0.082,
+                            min: 150,
+                            max: 560,
+                            type: 'sine'
+                        }).connect(waveFilter.frequency);
+
+                        waveAmpLfo = new Tone.LFO({
+                            frequency: 0.082,
+                            min: 0.045,
+                            max: 0.15,
+                            type: 'sine'
+                        }).connect(waveGain.gain);
+
                         initialized = true;
                         return true;
                     } catch (err) {
@@ -572,8 +705,66 @@
                     }
                 }
 
-                async function unlockAndPlay(fn) {
-                    if (!enabled) return;
+                function clearMelodyTimers() {
+                    melodyTimers.forEach(id => clearTimeout(id));
+                    melodyTimers = [];
+                }
+
+                function scheduleBeachBar() {
+                    if (!beachStarted || !enabled || volumePercent <= 0 || document.hidden) return;
+                    if (!beachChordSynth || !beachMelodySynth) return;
+
+                    try {
+                        const bar = BEACH_PROGRESSION[barIndex % BEACH_PROGRESSION.length];
+                        const now = Tone.now();
+
+                        // Soft human-rolled warm chord
+                        bar.chords.forEach((note, idx) => {
+                            const vel = idx === 0 ? 0.46 : 0.32 + Math.random() * 0.08;
+                            beachChordSynth.triggerAttackRelease(note, '1m', now + idx * 0.11, vel);
+                        });
+
+                        // 2 gentle, unhurried melody notes drifting across the bar
+                        clearMelodyTimers();
+                        const noteA = bar.melody[barIndex % bar.melody.length];
+                        const noteB = bar.melody[(barIndex + 1) % bar.melody.length];
+
+                        melodyTimers.push(setTimeout(() => {
+                            if (!enabled || volumePercent <= 0 || document.hidden) return;
+                            try {
+                                beachMelodySynth.triggerAttackRelease(noteA, '2n', Tone.now(), 0.30);
+                            } catch (e) {}
+                        }, 1850 + Math.random() * 450));
+
+                        melodyTimers.push(setTimeout(() => {
+                            if (!enabled || volumePercent <= 0 || document.hidden) return;
+                            try {
+                                beachMelodySynth.triggerAttackRelease(noteB, '2n', Tone.now(), 0.24);
+                            } catch (e) {}
+                        }, 3850 + Math.random() * 550));
+
+                        barIndex++;
+                    } catch (err) {
+                        // Silently skip bar on audio scheduling hiccup
+                    }
+                }
+
+                function startBeachLoop() {
+                    if (beachStarted) return;
+                    beachStarted = true;
+                    try {
+                        if (waveNoise && waveNoise.state !== 'started') waveNoise.start();
+                        if (waveFreqLfo && waveFreqLfo.state !== 'started') waveFreqLfo.start();
+                        if (waveAmpLfo && waveAmpLfo.state !== 'started') waveAmpLfo.start();
+                    } catch (err) {}
+
+                    // Begin first calm chord after a gentle breath
+                    setTimeout(() => scheduleBeachBar(), 350);
+                    beachLoopTimer = setInterval(scheduleBeachBar, 5800);
+                }
+
+                async function unlockAndPlay(fn, shouldStartBeach = true) {
+                    if (!enabled || volumePercent <= 0) return;
                     if (!ensureInit()) return;
                     try {
                         if (Tone.context.state !== 'running') {
@@ -582,49 +773,91 @@
                                 await Tone.context.resume();
                             }
                         }
-                        fn();
+                        applyMasterGain(0.15);
+                        if (shouldStartBeach && !beachStarted) {
+                            startBeachLoop();
+                        }
+                        if (typeof fn === 'function') fn();
                     } catch (err) {
                         // Silently ignore audio autoplay restrictions
                     }
                 }
 
+                // Gracefully fade audio out when Meta locks her phone or switches tabs on Android
+                document.addEventListener('visibilitychange', () => {
+                    if (!initialized || !masterGain) return;
+                    try {
+                        if (document.hidden) {
+                            masterGain.gain.rampTo(0, 0.35);
+                        } else if (enabled && volumePercent > 0) {
+                            masterGain.gain.rampTo(computeGain(volumePercent), 0.6);
+                        }
+                    } catch (err) {}
+                });
+
                 return {
-                    isEnabled: () => enabled,
+                    isEnabled: () => enabled && volumePercent > 0,
+                    getVolume: () => (enabled ? volumePercent : 0),
+                    setVolume(nextPct) {
+                        const clamped = Math.max(0, Math.min(100, Math.round(Number(nextPct) || 0)));
+                        volumePercent = clamped;
+                        if (clamped > 0) {
+                            lastNonZeroVolume = clamped;
+                            enabled = true;
+                            unlockAndPlay(null, true);
+                        } else {
+                            enabled = false;
+                            applyMasterGain(0.12);
+                        }
+                        return { enabled, volume: volumePercent };
+                    },
                     toggle() {
-                        enabled = !enabled;
-                        return enabled;
+                        if (enabled && volumePercent > 0) {
+                            enabled = false;
+                            applyMasterGain(0.18);
+                        } else {
+                            enabled = true;
+                            if (volumePercent <= 0) {
+                                volumePercent = lastNonZeroVolume || 75;
+                            }
+                            unlockAndPlay(null, true);
+                        }
+                        return { enabled, volume: enabled ? volumePercent : 0 };
+                    },
+                    startBeachAmbience() {
+                        unlockAndPlay(null, true);
                     },
                     playWarmOpenChord() {
                         unlockAndPlay(() => {
                             const now = Tone.now();
-                            // Warm, low-register Dmaj9 felt-piano roll
+                            // Warm Dmaj9 felt-piano roll
                             const notes = ['D3', 'A3', 'E4', 'F#4'];
                             notes.forEach((note, idx) => {
-                                synth.triggerAttackRelease(note, '2n', now + idx * 0.16, 0.42);
+                                fxSynth.triggerAttackRelease(note, '2n', now + idx * 0.16, 0.56);
                             });
-                        });
+                        }, true);
                     },
                     playGentleNote(step = 0) {
                         unlockAndPlay(() => {
                             const palette = ['D3', 'F#3', 'A3', 'B3', 'E4'];
                             const note = palette[Math.abs(step) % palette.length];
-                            synth.triggerAttackRelease(note, '4n', Tone.now(), 0.34);
-                        });
+                            fxSynth.triggerAttackRelease(note, '4n', Tone.now(), 0.46);
+                        }, true);
                     },
                     playPurrChord() {
                         unlockAndPlay(() => {
                             const now = Tone.now();
-                            synth.triggerAttackRelease('A2', '2n', now, 0.28);
-                            synth.triggerAttackRelease('E3', '2n', now + 0.12, 0.24);
-                        });
+                            fxSynth.triggerAttackRelease('A2', '2n', now, 0.40);
+                            fxSynth.triggerAttackRelease('E3', '2n', now + 0.12, 0.34);
+                        }, true);
                     },
                     playToastChord() {
                         unlockAndPlay(() => {
                             const now = Tone.now();
                             ['G3', 'B3', 'D4', 'F#4'].forEach((note, idx) => {
-                                synth.triggerAttackRelease(note, '2n', now + idx * 0.13, 0.34);
+                                fxSynth.triggerAttackRelease(note, '2n', now + idx * 0.13, 0.48);
                             });
-                        });
+                        }, true);
                     }
                 };
             })();
@@ -1509,6 +1742,10 @@
                 iconSoundOn: document.getElementById('iconSoundOn'),
                 iconSoundOff: document.getElementById('iconSoundOff'),
                 soundLabel: document.getElementById('soundLabel'),
+                volumeSlider: document.getElementById('volumeSlider'),
+                volumeFill: document.getElementById('volumeFill'),
+                volumeThumb: document.getElementById('volumeThumb'),
+                volumeValue: document.getElementById('volumeValue'),
 
                 sealedEnvelopeView: document.getElementById('sealedEnvelopeView'),
                 envelopeCard: document.getElementById('envelopeCard'),
@@ -1788,7 +2025,7 @@
             // Fold envelope back
             el.btnSealAgain.addEventListener('click', closeEnvelope);
 
-            // Admire Roses toggle + return on background tap
+            // Admire Full Rose Bouquet & Return Listeners
             el.btnAdmireRoses.addEventListener('click', (e) => {
                 e.stopPropagation();
                 toggleAdmireRoses();
@@ -1798,24 +2035,46 @@
                 toggleAdmireRoses(false);
             });
             document.addEventListener('click', (e) => {
-                if (isAdmiringRoses && !e.target.closest('header') && !e.target.closest('#admireHint')) {
-                    toggleAdmireRoses(false);
-                }
+                if (!isAdmiringRoses) return;
+                if (e.target.closest('header')) return;
+                toggleAdmireRoses(false);
             });
 
-            // Sound Toggle
-            el.btnSound.addEventListener('click', () => {
-                const on = MellowAudio.toggle();
+            // Sync Sound Icon & Custom Dark-Gold Volume Slider UI
+            function syncSoundUI(on, vol) {
+                const safeVol = Math.max(0, Math.min(100, Number(vol) || 0));
                 el.iconSoundOn.classList.toggle('hidden', !on);
                 el.iconSoundOff.classList.toggle('hidden', on);
-                el.soundLabel.textContent = on ? 'Sound' : 'Muted';
-                if (on) {
+                el.soundLabel.textContent = on ? 'Sound On' : 'Muted';
+                if (el.volumeSlider) el.volumeSlider.value = String(safeVol);
+                if (el.volumeValue) el.volumeValue.textContent = `${safeVol}%`;
+                if (el.volumeFill) el.volumeFill.style.width = `${safeVol}%`;
+                if (el.volumeThumb) {
+                    el.volumeThumb.style.left = `calc(7px + (100% - 14px) * ${safeVol / 100})`;
+                    el.volumeThumb.classList.toggle('opacity-45', !on || safeVol === 0);
+                    el.volumeThumb.classList.toggle('scale-90', !on || safeVol === 0);
+                }
+            }
+
+            // Sound Mute / Unmute Toggle
+            el.btnSound.addEventListener('click', () => {
+                const state = MellowAudio.toggle();
+                syncSoundUI(state.enabled, state.volume);
+                if (state.enabled) {
                     MellowAudio.playGentleNote(2);
-                    showToast('Soft felt-piano notes enabled', '🎹');
+                    showToast('Calm beach music & piano playing', '🌊');
                 } else {
                     showToast('Sound muted for quiet reading', '🌙');
                 }
             });
+
+            // Smooth Volume Slider Control (Works seamlessly with touch on Android)
+            if (el.volumeSlider) {
+                el.volumeSlider.addEventListener('input', (e) => {
+                    const state = MellowAudio.setVolume(e.target.value);
+                    syncSoundUI(state.enabled, state.volume);
+                });
+            }
 
             // Interactive Sleeping Cat perched on the letter
             const catWhispers = [
