@@ -1,0 +1,1864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#100D0C">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>For Meta — Class of 2026</title>
+
+    <!-- Google Fonts: Playfair Display for warm editorial intimacy & Inter for clean readability -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Tailwind Custom Configuration: Dark Espresso Palette, Champagne Gold, & Mellow Animations -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        serif: ['Playfair Display', 'Georgia', 'serif'],
+                    },
+                    colors: {
+                        espresso: {
+                            950: '#100D0C',
+                            900: '#181311',
+                            850: '#1F1916',
+                            800: '#271F1B',
+                            700: '#362B25',
+                        },
+                        champagne: {
+                            200: '#F2DEC0',
+                            300: '#E5C392',
+                            400: '#D4A86A',
+                            500: '#B8894A',
+                            600: '#8F6532',
+                        },
+                        parchment: {
+                            100: '#F6EFE7',
+                            200: '#E5D9CC',
+                            300: '#C4B5A5',
+                            400: '#948475',
+                        },
+                        ember: {
+                            400: '#D98A6C',
+                            600: '#8C4332',
+                            800: '#4A211A',
+                        },
+                        sea: {
+                            950: '#0B1618',
+                            900: '#102226',
+                            700: '#1D3B40',
+                            400: '#76A6A8',
+                        }
+                    },
+                    keyframes: {
+                        breatheGlow: {
+                            '0%, 100%': { opacity: '0.35', transform: 'scale(1)' },
+                            '50%': { opacity: '0.58', transform: 'scale(1.06)' },
+                        },
+                        sealWarmPulse: {
+                            '0%, 100%': { transform: 'scale(1)', boxShadow: '0 0 0 0 rgba(212, 168, 106, 0.35)' },
+                            '50%': { transform: 'scale(1.04)', boxShadow: '0 0 0 16px rgba(212, 168, 106, 0)' },
+                        },
+                        gentleRise: {
+                            '0%': { opacity: '0', transform: 'translateY(24px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        softFade: {
+                            '0%': { opacity: '0', transform: 'scale(0.98)' },
+                            '100%': { opacity: '1', transform: 'scale(1)' },
+                        },
+                        capFloat: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-5px)' },
+                        },
+                        warmShimmer: {
+                            '0%': { transform: 'translateX(-160%) skewX(-18deg)' },
+                            '100%': { transform: 'translateX(260%) skewX(-18deg)' },
+                        },
+                        tideSway: {
+                            '0%, 100%': { transform: 'translateX(0px)' },
+                            '50%': { transform: 'translateX(8px)' },
+                        },
+                        catBreathe: {
+                            '0%, 100%': { transform: 'scaleY(1)' },
+                            '50%': { transform: 'scaleY(1.04)' },
+                        }
+                    },
+                    animation: {
+                        'breathe-glow': 'breatheGlow 8s ease-in-out infinite',
+                        'seal-warm-pulse': 'sealWarmPulse 3.2s ease-in-out infinite',
+                        'gentle-rise': 'gentleRise 1s cubic-bezier(0.22, 1, 0.36, 1) forwards',
+                        'soft-fade': 'softFade 0.65s ease-out forwards',
+                        'cap-float': 'capFloat 5s ease-in-out infinite',
+                        'warm-shimmer': 'warmShimmer 6s ease-in-out infinite',
+                        'tide-sway': 'tideSway 7s ease-in-out infinite',
+                        'cat-breathe': 'catBreathe 4.5s ease-in-out infinite',
+                    }
+                }
+            }
+        };
+    </script>
+
+    <!-- Tone.js CDN for warm, muffled felt-piano chords (no external audio URLs) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+</head>
+<body class="min-h-[100dvh] w-full overflow-x-hidden overscroll-y-none bg-espresso-950 text-parchment-100 font-sans antialiased selection:bg-champagne-400/30 selection:text-champagne-200 [-webkit-tap-highlight-color:transparent]">
+
+    <!-- Full-Screen WebGL Point-Lines Velvet Rose Bouquet Background -->
+    <canvas id="roseGlCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0" aria-hidden="true"></canvas>
+
+    <!-- Full-Screen Responsive Canvas for Drifting Candlelit Embers & Warm Golden Sparkles -->
+    <canvas id="emberCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-40" aria-hidden="true"></canvas>
+
+    <!-- Soft Candlelit Ambient Vignette & Nocturnal Coastal Horizon Glow -->
+    <div id="ambientVeil" class="fixed inset-0 overflow-hidden pointer-events-none z-10 transition-opacity duration-700" aria-hidden="true">
+        <div class="absolute inset-0 bg-gradient-to-b from-espresso-950/35 via-espresso-950/25 to-sea-950/60"></div>
+        <div class="absolute -top-40 left-1/2 -translate-x-1/2 w-[38rem] h-[38rem] rounded-full bg-champagne-500/10 blur-[130px] animate-breathe-glow"></div>
+        <div class="absolute bottom-0 -left-32 w-[30rem] h-[26rem] rounded-full bg-sea-700/20 blur-[125px]"></div>
+        <div class="absolute -bottom-24 right-0 w-[32rem] h-[22rem] rounded-full bg-ember-600/10 blur-[130px]"></div>
+        <div class="absolute top-1/2 -right-36 w-[26rem] h-[26rem] rounded-full bg-champagne-400/10 blur-[130px]"></div>
+    </div>
+
+    <!-- Minimal, Whisper-Quiet Top Bar (Admire Roses + Sound Toggle + Seal Replay) -->
+    <header class="relative z-30 w-full max-w-4xl mx-auto px-4 sm:px-5 pt-4 sm:pt-7 flex items-center justify-end">
+        <div class="flex items-center flex-wrap justify-end gap-2">
+            <!-- Admire Full Rose Bouquet Toggle -->
+            <button id="btnAdmireRoses" type="button" title="Hide card briefly to admire the roses" class="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-full text-xs font-medium text-parchment-200 hover:text-champagne-200 active:scale-95 bg-espresso-950/80 hover:bg-espresso-850/90 border border-champagne-300/25 backdrop-blur-md shadow-md transition cursor-pointer [touch-action:manipulation]">
+                <svg class="w-3.5 h-3.5 shrink-0 text-champagne-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22c4-2 6-5.5 6-10 0-3-1.5-5.5-4-7-1 2-2 3-2 3s-1-1-2-3c-2.5 1.5-4 4-4 7 0 4.5 2 8 6 10z"></path>
+                </svg>
+                <span id="admireRosesLabel">Roses</span>
+            </button>
+
+            <!-- Replay Sealed Envelope Button (Only visible once opened) -->
+            <button id="btnSealAgain" type="button" title="Fold back into envelope" class="hidden items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-full text-xs font-medium text-parchment-200 hover:text-champagne-200 active:scale-95 bg-espresso-950/80 hover:bg-espresso-850/90 border border-champagne-300/25 backdrop-blur-md shadow-md transition cursor-pointer [touch-action:manipulation]">
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                </svg>
+                <span>Seal</span>
+            </button>
+
+            <!-- Mellow Soft Piano Audio Toggle -->
+            <button id="btnSound" type="button" title="Toggle soft piano notes" class="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-full text-xs font-medium text-parchment-200 hover:text-champagne-200 active:scale-95 bg-espresso-950/80 hover:bg-espresso-850/90 border border-champagne-300/25 backdrop-blur-md shadow-md transition cursor-pointer [touch-action:manipulation]">
+                <svg id="iconSoundOn" class="w-3.5 h-3.5 shrink-0 text-champagne-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                </svg>
+                <svg id="iconSoundOff" class="w-3.5 h-3.5 shrink-0 hidden text-parchment-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <line x1="23" y1="9" x2="17" y2="15"></line>
+                    <line x1="17" y1="9" x2="23" y2="15"></line>
+                </svg>
+                <span id="soundLabel">Sound</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Subtle Hint Banner Visible Only While Admiring Roses -->
+    <div id="admireHint" class="fixed bottom-8 left-1/2 -translate-x-1/2 z-30 w-max max-w-[calc(100vw-2rem)] opacity-0 pointer-events-none transition-opacity duration-500">
+        <button id="btnReturnFromRoses" type="button" class="px-5 py-3 rounded-full text-xs tracking-wide text-champagne-200 bg-espresso-950/80 hover:bg-espresso-850/90 active:scale-95 border border-champagne-300/30 backdrop-blur-md shadow-xl transition cursor-pointer [touch-action:manipulation]">
+            Tap anywhere to return to the letter
+        </button>
+    </div>
+
+    <!-- Main Stage -->
+    <main id="mainStage" class="relative z-20 min-h-[calc(100dvh-4.75rem)] w-full flex flex-col items-center justify-center px-3.5 sm:px-6 py-7 sm:py-14 transition-all duration-700">
+
+        <!-- ================================================================ -->
+        <!-- ACT 1: INTIMATE CANDLELIT SEALED ENVELOPE                        -->
+        <!-- ================================================================ -->
+        <section id="sealedEnvelopeView" class="w-full max-w-md sm:max-w-lg mx-auto flex flex-col items-center animate-gentle-rise">
+
+            <div id="envelopeCard" role="button" tabindex="0" aria-label="Open your graduation letter" class="group relative w-full rounded-[1.75rem] sm:rounded-[2rem] p-3.5 sm:p-5 bg-gradient-to-b from-espresso-850/[0.76] via-espresso-900/[0.80] to-espresso-950/[0.84] backdrop-blur-md border border-champagne-300/30 shadow-[0_28px_90px_-15px_rgba(0,0,0,0.88)] cursor-pointer transition-all duration-700 hover:-translate-y-1 active:scale-[0.99] hover:border-champagne-300/45 overflow-hidden [touch-action:manipulation]">
+
+                <!-- Subtle Passing Candlelight Sheen -->
+                <div class="absolute inset-0 pointer-events-none overflow-hidden rounded-[2rem]">
+                    <div class="w-1/2 h-full bg-gradient-to-r from-transparent via-champagne-200/[0.04] to-transparent animate-warm-shimmer"></div>
+                </div>
+
+                <!-- Inner Hairline Foil Border -->
+                <div class="relative rounded-[1.45rem] border border-champagne-300/20 px-6 py-12 sm:px-10 sm:py-16 flex flex-col items-center text-center">
+
+                    <!-- Delicate Corner Accents -->
+                    <span class="absolute top-3.5 left-3.5 w-3 h-3 border-t border-l border-champagne-300/40 rounded-tl-sm"></span>
+                    <span class="absolute top-3.5 right-3.5 w-3 h-3 border-t border-r border-champagne-300/40 rounded-tr-sm"></span>
+                    <span class="absolute bottom-3.5 left-3.5 w-3 h-3 border-b border-l border-champagne-300/40 rounded-bl-sm"></span>
+                    <span class="absolute bottom-3.5 right-3.5 w-3 h-3 border-b border-r border-champagne-300/40 rounded-br-sm"></span>
+
+                    <!-- Quiet Academic Emblem -->
+                    <div class="mb-6 animate-cap-float">
+                        <div class="w-14 h-14 rounded-full bg-champagne-400/10 border border-champagne-300/25 flex items-center justify-center text-champagne-300">
+                            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                                <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Class Year Whisper -->
+                    <p id="envelopeYear" class="text-[11px] sm:text-xs uppercase tracking-[0.34em] text-champagne-300/85 mb-4">
+                        Class of 2026
+                    </p>
+
+                    <!-- Intimate Dedication -->
+                    <p class="font-serif italic text-lg sm:text-xl text-parchment-200 mb-1.5">
+                        For my Dearest,
+                    </p>
+                    <h1 id="envelopeRecipient" class="font-serif text-4xl sm:text-5xl font-medium text-champagne-200 tracking-tight mb-4 break-words max-w-full">
+                        Meta
+                    </h1>
+                    <p id="envelopeWhisper" class="text-xs sm:text-sm text-parchment-300/90 max-w-xs leading-relaxed mb-7">
+                        I made a quiet little shore of our own to celebrate you, everything you've overcome, and the life waiting ahead of you.
+                    </p>
+
+                    <!-- Subtle Moonlit Shore Wave Ornament -->
+                    <svg class="w-28 h-4 text-champagne-300/40 mb-7 animate-tide-sway" viewBox="0 0 120 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true">
+                        <path d="M4 9 C18 3, 30 15, 44 9 C58 3, 70 15, 84 9 C98 3, 108 13, 116 8"></path>
+                        <path d="M24 13 C36 9, 48 16, 60 12 C72 8, 84 15, 96 11" opacity="0.55"></path>
+                    </svg>
+
+                    <!-- Warm Deep-Crimson & Antique-Gold Wax Seal -->
+                    <div class="flex flex-col items-center">
+                        <div class="w-20 h-20 sm:w-[5.25rem] sm:h-[5.25rem] rounded-full bg-gradient-to-br from-ember-600 via-ember-800 to-espresso-950 p-1.5 border border-champagne-300/40 shadow-2xl animate-seal-warm-pulse group-hover:scale-105 transition-transform duration-500 flex items-center justify-center">
+                            <div class="w-full h-full rounded-full border border-champagne-300/45 bg-gradient-to-br from-ember-600/90 to-ember-800 flex flex-col items-center justify-center text-champagne-200 shadow-inner">
+                                <svg class="w-6 h-6 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path>
+                                </svg>
+                                <span class="text-[9px] font-medium uppercase tracking-[0.22em]">Open</span>
+                            </div>
+                        </div>
+                        <span class="mt-4 text-xs text-parchment-300/85 group-hover:text-champagne-200 transition-colors">
+                            Tap the seal gently to read
+                        </span>
+                    </div>
+
+                    <!-- Tiny Sleeping Cat Resting Quietly in the Corner of the Envelope -->
+                    <svg class="absolute bottom-3 right-5 w-11 h-7 text-champagne-300/40 pointer-events-none origin-bottom animate-cat-breathe" viewBox="0 0 64 36" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 30 C12 18, 24 13, 36 16 C45 18, 50 23, 50 30"></path>
+                        <path d="M14 27 C13 21, 16 17, 20 17 L21 12 L25 16 C28 15, 31 16, 33 17 L35 12 L37 18 C39 21, 38 26, 33 28"></path>
+                        <path d="M22 22 C23 23.5, 25 23.5, 26 22"></path>
+                        <path d="M29 22.5 C30 24, 32 24, 33 22.5"></path>
+                        <path d="M49 30 C55 30, 58 26, 55 23 C52 20.5, 48 23, 46 26"></path>
+                        <path d="M9 30 L56 30" opacity="0.5"></path>
+                    </svg>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- ACT 2: THE PERSONALIZED WARM DARK KEEPSAKE EXPERIENCE            -->
+        <!-- ================================================================ -->
+        <section id="openedKeepsakeView" class="hidden w-full max-w-2xl mx-auto flex-col items-center space-y-10 sm:space-y-12 pb-8">
+
+            <!-- 1. HERO TRIBUTE & KEEPSAKE HEADER (Smoked-Glass Card for Crisp Readability) -->
+            <div class="w-full rounded-[1.75rem] bg-espresso-900/[0.76] border border-champagne-300/20 px-6 py-9 sm:px-10 sm:py-11 text-center flex flex-col items-center shadow-[0_24px_75px_-20px_rgba(0,0,0,0.88)] backdrop-blur-md">
+                <!-- Optional Portrait Frame (Gracefully switches to Illuminated Crest if no photo URL is set) -->
+                <div id="portraitWrapper" class="relative mb-6">
+                    <div class="absolute -inset-3 rounded-full bg-champagne-400/15 blur-xl pointer-events-none"></div>
+
+                    <!-- Photo Frame Container (shown when photoUrl exists) -->
+                    <div id="photoFrame" class="hidden relative w-28 h-28 sm:w-32 sm:h-32 rounded-full p-1 bg-gradient-to-b from-champagne-300/70 to-champagne-600/30 shadow-2xl">
+                        <img id="portraitImg" src="" alt="Portrait of my beloved graduate" class="w-full h-full object-cover rounded-full bg-espresso-900" onerror="window.__handlePortraitError && window.__handlePortraitError()">
+                    </div>
+
+                    <!-- Default Warm Academic Crest (shown when no photoUrl is set) -->
+                    <div id="crestFallback" class="relative w-28 h-28 sm:w-32 sm:h-32 flex items-center justify-center">
+                        <svg class="w-28 h-28 sm:w-32 sm:h-32 text-champagne-400/40" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                            <path d="M35 94 C16 76, 15 47, 30 26"></path>
+                            <path d="M85 94 C104 76, 105 47, 90 26"></path>
+                            <path d="M24 79 L15 74 M20 63 L11 61 M21 47 L13 42 M28 33 L21 26"></path>
+                            <path d="M96 79 L105 74 M100 63 L109 61 M99 47 L107 42 M92 33 L99 26"></path>
+                            <circle cx="60" cy="102" r="2.5" fill="currentColor"></circle>
+                        </svg>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <div class="w-16 h-16 rounded-full bg-espresso-850 border border-champagne-300/35 text-champagne-300 flex items-center justify-center shadow-lg">
+                                <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                                    <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Class Year Pill -->
+                <span id="heroYear" class="inline-block px-4 py-1 rounded-full text-[11px] uppercase tracking-[0.3em] text-champagne-300 bg-champagne-400/10 border border-champagne-300/25 mb-4">
+                    Class of 2026
+                </span>
+
+                <!-- Warm Congratulatory Headline -->
+                <h2 id="heroHeadline" class="font-serif text-3xl sm:text-4xl md:text-5xl font-medium text-parchment-100 tracking-tight leading-snug">
+                    Congratulations, my love
+                </h2>
+                <p id="heroRecipient" class="font-serif italic text-3xl sm:text-4xl md:text-5xl text-champagne-300 mt-1 break-words max-w-full">
+                    Meta
+                </p>
+
+                <!-- Degree / Milestone -->
+                <p id="heroDegree" class="mt-4 text-sm sm:text-base text-parchment-200/90 tracking-wide max-w-md font-light">
+                    Bachelor of Informatics
+                </p>
+            </div>
+
+            <!-- 2. THE INTIMATE CANDLELIT LETTER -->
+            <article class="relative w-full rounded-[1.75rem] bg-espresso-900/[0.80] border border-champagne-300/25 p-2.5 sm:p-4 shadow-[0_24px_80px_-20px_rgba(0,0,0,0.88)] backdrop-blur-md">
+
+                <!-- Interactive Cozy Sleeping Cat Perched Gently on the Letter's Top Edge -->
+                <button id="btnSleepingCat" type="button" title="Pet the sleepy cat" aria-label="Pet the sleepy cat" class="group absolute -top-[1.8rem] right-5 sm:right-10 z-20 p-2 text-champagne-300/80 hover:text-champagne-200 active:scale-95 transition cursor-pointer focus:outline-none [touch-action:manipulation]">
+                    <svg class="w-14 h-8 origin-bottom animate-cat-breathe drop-shadow-[0_2px_8px_rgba(212,168,106,0.2)]" viewBox="0 0 64 36" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 31 C12 18, 24 13, 36 16 C45 18, 50 23, 50 31 Z" fill="#181311" stroke="none"></path>
+                        <path d="M12 31 C12 18, 24 13, 36 16 C45 18, 50 23, 50 31"></path>
+                        <path d="M14 28 C13 22, 16 18, 20 18 L21 12.5 L25 16.5 C28 15.5, 31 16, 33 17.5 L35.5 12.5 L37.5 18.5 C39.5 21.5, 38 26.5, 33 29" fill="#181311"></path>
+                        <path d="M22 22.5 C23 24, 25 24, 26 22.5"></path>
+                        <path d="M29 23 C30 24.5, 32 24.5, 33 23"></path>
+                        <path d="M49 31 C55 31, 58 26.5, 55 23.5 C52 21, 48 23.5, 46 27"></path>
+                    </svg>
+                </button>
+
+                <div class="relative rounded-[1.25rem] border border-champagne-300/15 px-5 py-7 sm:px-10 sm:py-12 md:px-12 md:py-14">
+
+                    <!-- Delicate Corner Flourishes -->
+                    <svg class="absolute top-3 left-3 w-6 h-6 text-champagne-400/35 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+                        <path d="M2 12V2h10"></path>
+                    </svg>
+                    <svg class="absolute top-3 right-3 w-6 h-6 text-champagne-400/35 pointer-events-none rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+                        <path d="M2 12V2h10"></path>
+                    </svg>
+                    <svg class="absolute bottom-3 left-3 w-6 h-6 text-champagne-400/35 pointer-events-none -rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+                        <path d="M2 12V2h10"></path>
+                    </svg>
+                    <svg class="absolute bottom-3 right-3 w-6 h-6 text-champagne-400/35 pointer-events-none rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+                        <path d="M2 12V2h10"></path>
+                    </svg>
+
+                    <!-- Salutation & Date -->
+                    <div class="flex flex-wrap items-baseline justify-between gap-2 mb-6 sm:mb-7 pb-4 border-b border-champagne-300/15">
+                        <p id="letterSalutation" class="font-serif italic text-xl sm:text-2xl text-champagne-200">
+                            Dearest Meta,
+                        </p>
+                        <span id="letterDate" class="text-xs uppercase tracking-[0.2em] text-parchment-300/80">
+                            Graduation Day
+                        </span>
+                    </div>
+
+                    <!-- Heartfelt Personal Letter Body -->
+                    <div id="letterBody" class="font-serif text-[1rem] sm:text-[1.12rem] leading-[1.9] sm:leading-[1.95] text-parchment-100/95 space-y-5 whitespace-pre-line break-words">
+                    </div>
+
+                    <!-- Ornamental Moonlit Coastal Wave Divider -->
+                    <div class="flex items-center gap-3 my-8" aria-hidden="true">
+                        <span class="h-px flex-1 bg-gradient-to-r from-transparent via-champagne-400/30 to-transparent"></span>
+                        <svg class="w-16 h-5 text-champagne-300/70" viewBox="0 0 80 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">
+                            <path d="M4 13 C14 7, 22 18, 32 12 C40 7, 48 17, 58 12 C66 8, 72 14, 76 11"></path>
+                            <path d="M18 17 C28 13, 38 19, 48 15 C56 12, 62 16, 66 15" opacity="0.5"></path>
+                            <path d="M43 4.5 A3.5 3.5 0 1 1 38 7.5 A2.6 2.6 0 1 0 43 4.5 Z" fill="currentColor" stroke="none" opacity="0.85"></path>
+                        </svg>
+                        <span class="h-px flex-1 bg-gradient-to-r from-transparent via-champagne-400/30 to-transparent"></span>
+                    </div>
+
+                    <!-- Warm Sign-Off -->
+                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                        <div>
+                            <p id="letterClosing" class="text-xs uppercase tracking-[0.22em] text-parchment-300/85 mb-1.5">
+                                Forever Proud of you,
+                            </p>
+                            <p id="letterSender" class="font-serif italic text-2xl sm:text-3xl text-champagne-200 break-words">
+                                Always Yours
+                            </p>
+                        </div>
+
+                        <!-- Subtle Wax & Tiny Paw Accent Pill -->
+                        <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-ember-800/55 border border-champagne-300/25 text-champagne-200 self-start sm:self-auto">
+                            <svg class="w-3.5 h-3.5 text-champagne-300/90" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <circle cx="7.5" cy="9.5" r="1.8"></circle>
+                                <circle cx="11" cy="7.2" r="1.8"></circle>
+                                <circle cx="14.8" cy="7.8" r="1.8"></circle>
+                                <circle cx="17.2" cy="10.8" r="1.6"></circle>
+                                <path d="M12 11.2c-2.6 0-4.8 2.1-4.8 4.4 0 1.6 1.2 2.6 2.8 2.6.9 0 1.5-.3 2-.3s1.1.3 2 .3c1.6 0 2.8-1 2.8-2.6 0-2.3-2.2-4.4-4.8-4.4z"></path>
+                            </svg>
+                            <span class="text-[11px] uppercase tracking-[0.2em]">With All My Love</span>
+                        </div>
+                    </div>
+
+                </div>
+            </article>
+
+            <!-- 3. INTERACTIVE KEEPSAKE CHAPTERS ("Moments That Led You Here") -->
+            <div class="w-full space-y-5">
+                <div class="flex justify-center px-2">
+                    <div class="inline-flex flex-col items-center text-center px-7 py-3.5 rounded-2xl bg-espresso-900/[0.75] border border-champagne-300/20 backdrop-blur-md shadow-lg">
+                        <p class="text-[11px] uppercase tracking-[0.28em] text-champagne-300/85 mb-1">Tap Each Memory</p>
+                        <h3 class="font-serif text-2xl sm:text-3xl text-parchment-100">Chapters That Led You Here</h3>
+                    </div>
+                </div>
+
+                <div id="memoriesGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <!-- Rendered dynamically from KEEPSAKE_CONFIG.memories -->
+                </div>
+            </div>
+
+            <!-- 4. INTERACTIVE "LITTLE NOTES OF PRIDE" KEEPSAKE JAR -->
+            <div class="w-full rounded-[1.75rem] bg-gradient-to-b from-espresso-850/[0.78] to-espresso-900/[0.82] border border-champagne-300/25 px-6 py-8 sm:px-10 sm:py-10 text-center shadow-[0_24px_75px_-20px_rgba(0,0,0,0.88)] backdrop-blur-md">
+                <p class="text-[11px] uppercase tracking-[0.28em] text-champagne-300/85 mb-2">
+                    Whenever You Need a Reminder
+                </p>
+                <h3 class="font-serif text-2xl sm:text-3xl text-parchment-100 mb-6">
+                    Little Things I Adore About Your Journey
+                </h3>
+
+                <!-- Displayed Affectionate Note -->
+                <div class="min-h-[6.5rem] flex items-center justify-center px-2 sm:px-6 mb-6">
+                    <p id="prideNoteText" class="font-serif italic text-lg sm:text-xl text-champagne-200 leading-relaxed transition-opacity duration-300 max-w-lg">
+                        "Even on the quietest, hardest nights, you never gave up on the person you wanted to become."
+                    </p>
+                </div>
+
+                <!-- Note Indicator Counter -->
+                <p id="prideNoteCounter" class="text-[11px] tracking-[0.25em] uppercase text-parchment-300/80 mb-6">
+                    Note 1 of 5
+                </p>
+
+                <!-- Action Buttons: Draw Another Note + Raise a Quiet Toast -->
+                <div class="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3">
+                    <button id="btnNextNote" type="button" class="w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full text-sm font-medium bg-champagne-400/15 hover:bg-champagne-400/25 active:scale-95 text-champagne-200 border border-champagne-300/35 transition cursor-pointer [touch-action:manipulation]">
+                        <svg class="w-4 h-4 text-champagne-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"></path>
+                        </svg>
+                        <span>Read Another Note</span>
+                    </button>
+
+                    <button id="btnQuietToast" type="button" class="w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full text-sm font-medium bg-gradient-to-r from-champagne-500 to-champagne-400 hover:from-champagne-400 hover:to-champagne-300 active:scale-95 text-espresso-950 shadow-lg shadow-champagne-500/15 transition cursor-pointer [touch-action:manipulation]">
+                        <span aria-hidden="true">🥂</span>
+                        <span>Raise a Quiet Toast</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 5. TENDER CLOSING FOOTER -->
+            <footer class="w-full pt-2 pb-8 flex flex-col items-center text-center">
+                <div class="inline-flex flex-col items-center space-y-3 rounded-2xl bg-espresso-900/[0.74] border border-champagne-300/20 backdrop-blur-md px-7 py-5 max-w-lg shadow-xl">
+                    <!-- Gentle Night-Shoreline Wave Motif -->
+                    <svg class="w-36 h-4 text-sea-400/60 animate-tide-sway" viewBox="0 0 160 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true">
+                        <path d="M4 9 C24 3, 40 15, 60 9 C80 3, 96 15, 116 9 C136 3, 148 13, 156 8"></path>
+                    </svg>
+
+                    <p id="footerDedication" class="font-serif italic text-sm sm:text-base text-parchment-200/90 leading-relaxed">
+                        Here's to the warm tides, sleepy cats, and every bright chapter waiting ahead of you.
+                    </p>
+                </div>
+            </footer>
+
+        </section>
+    </main>
+
+    <!-- Warm Subtle Toast Notification (Mobile-safe wrapping) -->
+    <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 w-max max-w-[calc(100vw-2rem)] pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
+        <div class="flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-2xl sm:rounded-full bg-espresso-850/[0.97] text-parchment-100 border border-champagne-300/35 shadow-2xl backdrop-blur-md text-xs sm:text-sm text-center leading-snug">
+            <span id="toastIcon" class="shrink-0" aria-hidden="true">✨</span>
+            <span id="toastText"></span>
+        </div>
+    </div>
+
+    <!-- ==================================================================== -->
+    <!-- KEEPSAKE ENGINE: WebGL Velvet Roses, Embers, Felt Piano & Content    -->
+    <!-- ==================================================================== -->
+    <script>
+        (function () {
+            'use strict';
+
+            // Detect phone / touch screens to keep Android mobile browsers silky-smooth
+            const IS_MOBILE = window.innerWidth < 768 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+
+            /**
+             * ================================================================
+             * EDIT YOUR PERSONALIZED CARD CONTENT DIRECTLY RIGHT HERE
+             * ================================================================
+             * Simply change any text, photoUrl, memories, or notes below.
+             * Available memory icon options: 'cat', 'wave', 'moon', 'spark', 'cap'
+             */
+            const KEEPSAKE_CONFIG = {
+                envelopeRecipient: 'Meta',
+                recipient: 'Meta',
+                salutation: 'Dearest Meta,',
+                year: '2026',
+                headline: 'Congratulations, my love',
+                degree: 'Bachelor of Informatics',
+                photoUrl: '', // Optional: paste a direct image URL here (leave blank for golden crest)
+                dateLabel: 'Graduation Day',
+                whisper: "I made a quiet little shore of our own to celebrate you, everything you've overcome, and the life waiting ahead of you.",
+                letter: "Watching you reach this day is one of the warmest days of my life. I saw the quiet side of your journey, the tired eyes at night, the heavy afternoons when you wondered if all of this was worth it, and the petty but lovely stubbornness that you have every single day. You have earned your degree and your growth to be someone even braver, wiser, and kinder than anyone I know.\n\nTonight, let yourself breathe a sigh of relief, as everything starts to slow down. Enjoy your accomplishment, let yourself feel the weight of your achievement. And whatever road you will take in the future, be assured that I will always be right here with you, cheering softly for your success.",
+                closing: 'Forever Proud of you,',
+                sender: 'Always Yours',
+                footerNote: "Here's to the warm tides, sleepy cats, and every bright chapter waiting ahead of you.",
+                memories: [
+                    {
+                        title: 'Cozy Late-Night Company',
+                        icon: 'cat',
+                        note: 'All those quiet, soft hours under a warm desk lamp—curled up against the long nights until they gently brought you here.'
+                    },
+                    {
+                        title: 'Calm Like the Evening Tide',
+                        icon: 'wave',
+                        note: 'Even when life felt loud and heavy, you kept your warmth, your gentleness, and that peaceful shore inside your heart.'
+                    },
+                    {
+                        title: 'Proud of You From Afar',
+                        icon: 'cap',
+                        note: "Even though I couldn't be there in the crowd to see you walk across the stage firsthand, my heart was cheering for you through every single step—and I can't wait to celebrate every milestone ahead right beside you."
+                    }
+                ],
+                prideNotes: [
+                    "Even on the quietest, hardest nights, you never gave up on the person you wanted to become.",
+                    "Your petty, lovely stubbornness turned every heavy afternoon into a stepping stone.",
+                    "You stayed gentle, warm, and deeply kind even while carrying the heaviest deadlines.",
+                    "Like the evening tide, you always find your calm—and you bring so much peace to the people who love you.",
+                    "No matter which shoreline or chapter comes next, I am endlessly proud to walk beside you."
+                ]
+            };
+
+            /* ================================================================
+             * 1. MELLOW FELT-PIANO AUDIO ENGINE (Whisper-quiet & Warm)
+             * ================================================================ */
+            const MellowAudio = (() => {
+                let enabled = true;
+                let initialized = false;
+                let synth = null;
+                let filter = null;
+                let delay = null;
+
+                function ensureInit() {
+                    if (initialized) return true;
+                    if (typeof Tone === 'undefined') return false;
+                    try {
+                        filter = new Tone.Filter({
+                            type: 'lowpass',
+                            frequency: 560,
+                            rolloff: -24,
+                            Q: 0.6
+                        }).toDestination();
+
+                        delay = new Tone.FeedbackDelay({
+                            delayTime: '4n.',
+                            feedback: 0.22,
+                            wet: 0.26
+                        }).connect(filter);
+
+                        synth = new Tone.PolySynth(Tone.Synth, {
+                            maxPolyphony: 8,
+                            oscillator: { type: 'triangle' },
+                            envelope: {
+                                attack: 0.14,
+                                decay: 1.4,
+                                sustain: 0.25,
+                                release: 2.8
+                            }
+                        }).connect(delay);
+
+                        synth.volume.value = -23;
+                        initialized = true;
+                        return true;
+                    } catch (err) {
+                        return false;
+                    }
+                }
+
+                async function unlockAndPlay(fn) {
+                    if (!enabled) return;
+                    if (!ensureInit()) return;
+                    try {
+                        if (Tone.context.state !== 'running') {
+                            await Tone.start();
+                            if (Tone.context.state === 'suspended' && Tone.context.resume) {
+                                await Tone.context.resume();
+                            }
+                        }
+                        fn();
+                    } catch (err) {
+                        // Silently ignore audio autoplay restrictions
+                    }
+                }
+
+                return {
+                    isEnabled: () => enabled,
+                    toggle() {
+                        enabled = !enabled;
+                        return enabled;
+                    },
+                    playWarmOpenChord() {
+                        unlockAndPlay(() => {
+                            const now = Tone.now();
+                            // Warm, low-register Dmaj9 felt-piano roll
+                            const notes = ['D3', 'A3', 'E4', 'F#4'];
+                            notes.forEach((note, idx) => {
+                                synth.triggerAttackRelease(note, '2n', now + idx * 0.16, 0.42);
+                            });
+                        });
+                    },
+                    playGentleNote(step = 0) {
+                        unlockAndPlay(() => {
+                            const palette = ['D3', 'F#3', 'A3', 'B3', 'E4'];
+                            const note = palette[Math.abs(step) % palette.length];
+                            synth.triggerAttackRelease(note, '4n', Tone.now(), 0.34);
+                        });
+                    },
+                    playPurrChord() {
+                        unlockAndPlay(() => {
+                            const now = Tone.now();
+                            synth.triggerAttackRelease('A2', '2n', now, 0.28);
+                            synth.triggerAttackRelease('E3', '2n', now + 0.12, 0.24);
+                        });
+                    },
+                    playToastChord() {
+                        unlockAndPlay(() => {
+                            const now = Tone.now();
+                            ['G3', 'B3', 'D4', 'F#4'].forEach((note, idx) => {
+                                synth.triggerAttackRelease(note, '2n', now + idx * 0.13, 0.34);
+                            });
+                        });
+                    }
+                };
+            })();
+
+            /* ================================================================
+             * 2. WEBGL POINT-LINES 3D VELVET ROSE BOUQUET ENGINE
+             *    Adapted from the user's Lily Point-Lines engine into spiral
+             *    velvet roses, rosebuds, calyx sepals, serrated rose leaflets,
+             *    and thorny stems tinted to match the warm espresso palette.
+             * ================================================================ */
+            const RoseGardenEngine = (() => {
+                const cv = document.getElementById('roseGlCanvas');
+                if (!cv) return { setTargetIntensity: () => {} };
+
+                const gl = cv.getContext('webgl', {
+                    antialias: !IS_MOBILE,
+                    alpha: false,
+                    preserveDrawingBuffer: false,
+                    powerPreference: 'default'
+                });
+                if (!gl) return { setTargetIntensity: () => {} };
+
+                // Scale point density gently on phones so Android Chrome stays at a fluid 60fps
+                const DENSITY_SCALE = IS_MOBILE ? 0.44 : 1.0;
+                const TAU = Math.PI * 2;
+                const GOLDEN_ANGLE = 2.399963229728653;
+
+                // Deterministic PRNG for consistent sculpted bouquet
+                let _s = 20260518;
+                function rand() {
+                    _s = (_s * 1664525 + 1013904223) >>> 0;
+                    return _s / 4294967296;
+                }
+                const rnd = (a, b) => a + rand() * (b - a);
+                const clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x);
+                const smooth = (a, b, x) => {
+                    const t = clamp((x - a) / (b - a));
+                    return t * t * (3 - 2 * t);
+                };
+                const mix3 = (a, b, t) => [
+                    a[0] + (b[0] - a[0]) * t,
+                    a[1] + (b[1] - a[1]) * t,
+                    a[2] + (b[2] - a[2]) * t
+                ];
+                const norm = v => {
+                    const l = Math.hypot(v[0], v[1], v[2]) || 1;
+                    return [v[0] / l, v[1] / l, v[2] / l];
+                };
+                const cross = (a, b) => [
+                    a[1] * b[2] - a[2] * b[1],
+                    a[2] * b[0] - a[0] * b[2],
+                    a[0] * b[1] - a[1] * b[0]
+                ];
+
+                const LIGHT = norm([-0.38, 0.62, 0.75]);
+
+                const PTS = [];
+                const HAIR = [];
+                const CONN = [];
+                const surfSamples = [];
+
+                function put(arr, p, c, v, seed, flag) {
+                    arr.push(p[0], p[1], p[2], c[0], c[1], c[2], v[0], v[1], v[2], seed, flag);
+                }
+
+                function frame(center, axis) {
+                    const Z = norm(axis);
+                    let X = cross([0, 1, 0], Z);
+                    if (Math.hypot(X[0], X[1], X[2]) < 1e-3) X = [1, 0, 0];
+                    X = norm(X);
+                    const Y = cross(Z, X);
+                    return {
+                        pt: p => [
+                            center[0] + X[0] * p[0] + Y[0] * p[1] + Z[0] * p[2],
+                            center[1] + X[1] * p[0] + Y[1] * p[1] + Z[1] * p[2],
+                            center[2] + X[2] * p[0] + Y[2] * p[1] + Z[2] * p[2]
+                        ],
+                        dir: p => [
+                            X[0] * p[0] + Y[0] * p[1] + Z[0] * p[2],
+                            X[1] * p[0] + Y[1] * p[1] + Z[1] * p[2],
+                            X[2] * p[0] + Y[2] * p[1] + Z[2] * p[2]
+                        ]
+                    };
+                }
+
+                // Candlelit velvet rose palette harmonized with warm espresso & champagne gold
+                const COL = {
+                    heartDark:   [0.24, 0.02, 0.06],
+                    velvetDeep:  [0.52, 0.04, 0.13],
+                    crimsonRose: [0.78, 0.10, 0.22],
+                    warmRuby:    [0.88, 0.24, 0.34],
+                    blushRim:    [0.95, 0.66, 0.68],
+                    champagneRim:[0.95, 0.80, 0.64],
+                    petalBack:   [0.58, 0.14, 0.22],
+                    budTip:      [0.82, 0.18, 0.29],
+                    sepalDark:   [0.10, 0.21, 0.10],
+                    sepalLight:  [0.26, 0.42, 0.19],
+                    leafDeep:    [0.08, 0.19, 0.09],
+                    leafMid:     [0.18, 0.34, 0.15],
+                    leafRim:     [0.34, 0.48, 0.24],
+                    stemCol:     [0.15, 0.27, 0.11],
+                    thornCol:    [0.44, 0.24, 0.18]
+                };
+
+                /**
+                 * Parametric surface for a single cupped, recurved rose petal.
+                 * Roses have broad rounded-obovate petals that cup tightly around the center
+                 * and gently roll backward along their upper margin (the signature rose lip).
+                 */
+                function rosePetalSurface(o) {
+                    const N = 48;
+                    const R = new Float32Array(N + 1);
+                    const Zt = new Float32Array(N + 1);
+                    const PH = new Float32Array(N + 1);
+
+                    let r = o.r0;
+                    let z = o.z0;
+                    for (let i = 0; i <= N; i++) {
+                        const u = i / N;
+                        // Smooth cup curve with outward lip roll near u -> 1
+                        const lip = o.lip * smooth(0.55, 1.0, u) * smooth(0.55, 1.0, u);
+                        const ph = o.phi0 + o.a1 * u + o.a2 * u * u + lip;
+                        R[i] = r;
+                        Zt[i] = z;
+                        PH[i] = ph;
+                        r += Math.sin(ph) * (o.L / N);
+                        z += Math.cos(ph) * (o.L / N);
+                    }
+
+                    const ca = Math.cos(o.az);
+                    const sa = Math.sin(o.az);
+
+                    // Broad obovate rose petal silhouette (narrow claw base, wide rounded top)
+                    const width = u => {
+                        const uc = clamp(u, 0, 1);
+                        const body = Math.pow(Math.sin(Math.PI * Math.pow(uc, 0.62)), 0.56);
+                        const baseNarrow = smooth(0.0, 0.18, uc) * 0.72 + 0.28;
+                        return o.W * body * baseNarrow;
+                    };
+
+                    function pos(u, v) {
+                        const uc = clamp(u, 0, 1);
+                        const f = uc * N;
+                        const i = Math.min(N - 1, f | 0);
+                        const t = f - i;
+                        const rr = R[i] + (R[i + 1] - R[i]) * t;
+                        const zz = Zt[i] + (Zt[i + 1] - Zt[i]) * t;
+                        const ph = PH[i] + (PH[i + 1] - PH[i]) * t;
+
+                        const w = width(uc);
+                        const nr = -Math.cos(ph);
+                        const nz = Math.sin(ph);
+
+                        // Wrap petal tangentially around the bloom axis for lush cylindrical cupping
+                        const angWrap = (v * w) / Math.max(0.14, rr + 0.18);
+                        const wrapAz = o.az + angWrap * o.wrap;
+                        const cw = Math.cos(wrapAz);
+                        const sw = Math.sin(wrapAz);
+
+                        // Subtle central cleft & soft ruffled upper rose lip
+                        const rimFlare = o.lipOut * smooth(0.58, 1.0, uc) * (0.45 + 0.55 * (1 - v * v));
+                        const ruffle = o.ruf * Math.sin(v * 3.8 + o.ph) * smooth(0.55, 1.0, uc) * v * v;
+                        const cup = -o.cup * v * v * w * (1 - 0.55 * smooth(0.7, 1.0, uc));
+                        const nAmt = cup - rimFlare * o.L + ruffle * w;
+
+                        const rad = Math.max(0.015, rr + nr * nAmt);
+                        const zloc = zz + nz * nAmt - o.notch * smooth(0.84, 1.0, uc) * Math.exp(-(v * v) / 0.08) * o.L;
+                        const sideResidual = v * w * (1 - o.wrap);
+
+                        return [
+                            cw * rad - sw * sideResidual,
+                            sw * rad + cw * sideResidual,
+                            zloc
+                        ];
+                    }
+
+                    function inner(u) {
+                        const i = Math.round(clamp(u, 0, 1) * N);
+                        const ph = PH[i];
+                        return [-Math.cos(ph) * ca, -Math.cos(ph) * sa, Math.sin(ph)];
+                    }
+
+                    return { pos, inner };
+                }
+
+                /**
+                 * Populate point cloud and delicate rim hairs for a single rose petal.
+                 */
+                function addRosePetal(fr, o, layerFrac, isBlush, nPts, nHair) {
+                    const S = rosePetalSurface(o);
+                    for (let i = 0; i < nPts; i++) {
+                        // Bias density gently toward the glowing upper rim for crisp rose silhouette
+                        const u = Math.pow(rand(), 0.78);
+                        const v = rnd(-1, 1);
+                        const av = Math.abs(v);
+                        const P = S.pos(u, v);
+
+                        const e = 0.012;
+                        const Pu = S.pos(Math.min(1, u + e), v);
+                        const Pv = S.pos(u, Math.min(1, v + e));
+                        let nl = norm(cross(
+                            [Pu[0] - P[0], Pu[1] - P[1], Pu[2] - P[2]],
+                            [Pv[0] - P[0], Pv[1] - P[1], Pv[2] - P[2]]
+                        ));
+                        const ni = S.inner(u);
+                        if (nl[0] * ni[0] + nl[1] * ni[1] + nl[2] * ni[2] < 0) {
+                            nl = [-nl[0], -nl[1], -nl[2]];
+                        }
+
+                        let n = fr.dir(nl);
+                        const W = fr.pt(P);
+                        const front = n[2] > 0;
+                        if (!front) n = [-n[0], -n[1], -n[2]];
+
+                        // Velvet gradient: darkest deep burgundy in the center & base, glowing rose/champagne at upper lip
+                        const depthShade = smooth(0.0, 0.85, layerFrac);
+                        const rimGlow = Math.max(smooth(0.72, 1.0, u), smooth(0.84, 1.0, av) * smooth(0.35, 0.9, u));
+                        let c;
+
+                        if (front) {
+                            const baseCol = mix3(COL.heartDark, COL.velvetDeep, 0.25 + 0.75 * depthShade);
+                            const midCol = isBlush
+                                ? mix3(COL.warmRuby, COL.blushRim, 0.42 + 0.25 * depthShade)
+                                : mix3(COL.crimsonRose, COL.warmRuby, 0.35 + 0.45 * depthShade);
+                            c = mix3(baseCol, midCol, smooth(0.12, 0.78, u));
+                            const edgeTarget = isBlush ? COL.champagneRim : COL.blushRim;
+                            c = mix3(c, edgeTarget, rimGlow * (isBlush ? 0.62 : 0.44));
+                        } else {
+                            c = mix3(COL.velvetDeep, COL.petalBack, smooth(0.15, 0.85, u));
+                            c = mix3(c, COL.blushRim, rimGlow * 0.36);
+                        }
+
+                        const diff = Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]);
+                        // Ambient occlusion deeper inside the rose heart
+                        const ao = (0.38 + 0.62 * smooth(0.0, 0.65, u)) * (0.55 + 0.45 * depthShade);
+                        let sh = (0.34 + 0.78 * diff) * ao * (0.85 + 0.28 * rand());
+                        if (rand() < 0.035 && u > 0.55) sh *= 1.45; // Subtle velvet sheen grains
+
+                        c = [Math.min(1, c[0] * sh), Math.min(1, c[1] * sh), Math.min(1, c[2] * sh)];
+                        put(PTS, W, c, [0, 0, 0], rand(), 0);
+                        if (i % 15 === 0) surfSamples.push(W);
+                    }
+
+                    // Soft luminous hair wisps along the curled upper rose rim
+                    for (let i = 0; i < nHair; i++) {
+                        const u = 0.68 + 0.32 * Math.pow(rand(), 0.55);
+                        const v = rnd(-0.98, 0.98);
+                        const P = S.pos(u, v);
+                        const Q = S.pos(Math.min(1, u + 0.04), clamp(v + rnd(-0.1, 0.1), -1, 1));
+                        let d = norm([Q[0] - P[0], Q[1] - P[1], Q[2] - P[2]]);
+                        d = norm([d[0] + rnd(-0.4, 0.4), d[1] + rnd(-0.4, 0.4), d[2] + rnd(-0.3, 0.4)]);
+                        const len = o.L * rnd(0.028, 0.072) * (rand() < 0.08 ? 1.9 : 1);
+                        const W = fr.pt(P);
+                        const V = fr.dir(d).map(x => x * len);
+                        const base = isBlush ? [0.94, 0.78, 0.68] : [0.90, 0.58, 0.62];
+                        const tip = [0.99, 0.90, 0.84];
+                        const seed = rand();
+                        put(HAIR, W, base, V, seed, 0);
+                        put(HAIR, W, tip, V, seed, 1);
+                    }
+                }
+
+                /**
+                 * Sculpted calyx sepals beneath a rose or cradling a rosebud.
+                 */
+                function addSepals(fr, scale, budMode) {
+                    const count = 5;
+                    const baseAz = rnd(0, TAU);
+                    for (let k = 0; k < count; k++) {
+                        const az = baseAz + (k * TAU) / count + rnd(-0.1, 0.1);
+                        const ca = Math.cos(az);
+                        const sa = Math.sin(az);
+                        const len = scale * (budMode ? rnd(0.68, 0.84) : rnd(0.55, 0.72));
+                        const maxW = scale * (budMode ? 0.14 : 0.12);
+                        const pts = Math.round((budMode ? 700 : 520) * DENSITY_SCALE);
+
+                        for (let i = 0; i < pts; i++) {
+                            const u = Math.pow(rand(), 0.85);
+                            const v = rnd(-1, 1);
+                            const w = maxW * Math.sin(Math.PI * Math.pow(u, 0.55)) * (1 - 0.55 * u);
+                            let rad, z;
+                            if (budMode) {
+                                rad = scale * (0.12 + 0.20 * Math.sin(u * Math.PI * 0.72) + 0.14 * Math.pow(u, 3));
+                                z = -scale * 0.08 + len * u * (1 - 0.08 * u * u);
+                            } else {
+                                rad = scale * (0.14 + 0.68 * u);
+                                z = -scale * 0.08 - len * 0.35 * u * u;
+                            }
+                            const tang = v * w;
+                            const P = [ca * rad - sa * tang, sa * rad + ca * tang, z];
+                            const W = fr.pt(P);
+                            let c = mix3(COL.sepalDark, COL.sepalLight, 0.25 + 0.65 * u);
+                            const sh = rnd(0.75, 1.15);
+                            put(PTS, W, c.map(x => Math.min(1, x * sh)), [0, 0, 0], rand(), 0);
+                            if (i % 18 === 0) surfSamples.push(W);
+                        }
+                    }
+                }
+
+                /**
+                 * Full multi-layered spiral velvet rose bloom using golden-angle phyllotaxis.
+                 */
+                function addRose(center, axis, size, opts = {}) {
+                    const fr = frame(center, axis);
+                    const totalPetals = opts.petals || 28;
+                    const isBlush = !!opts.blush;
+                    const baseAz = rnd(0, TAU);
+
+                    for (let p = 0; p < totalPetals; p++) {
+                        const f = p / (totalPetals - 1); // 0 = tight spiral heart, 1 = broad outer guard petal
+                        const az = baseAz + p * GOLDEN_ANGLE + rnd(-0.08, 0.08);
+                        const L = size * (0.34 + 0.66 * Math.pow(f, 0.72)) * rnd(0.94, 1.06);
+                        const W = L * (0.58 + 0.24 * Math.sin(f * Math.PI * 0.85)) * rnd(0.92, 1.08);
+
+                        const petalOpts = {
+                            az,
+                            L,
+                            W,
+                            r0: size * (0.025 + 0.19 * Math.pow(f, 1.15)),
+                            z0: size * (0.06 * (1 - f) - 0.06 * f),
+                            // Inner petals stand nearly upright & curled in; outer petals open gracefully outward
+                            phi0: 0.10 + 0.78 * Math.pow(f, 1.15) + rnd(-0.06, 0.06),
+                            a1: 0.24 + 0.56 * f,
+                            a2: 0.22 + 0.65 * f * f,
+                            lip: 0.55 + 0.65 * smooth(0.15, 0.9, f),
+                            lipOut: 0.08 + 0.14 * f,
+                            wrap: 0.92 - 0.44 * f,
+                            cup: 0.28 + 0.14 * (1 - f),
+                            ruf: 0.07 + 0.09 * f,
+                            notch: 0.04 + 0.05 * f,
+                            ph: rnd(0, TAU)
+                        };
+
+                        const nPts = Math.round((opts.density || 1450) * (0.62 + 0.78 * f) * DENSITY_SCALE);
+                        const nHair = Math.round((32 + 52 * f) * (IS_MOBILE ? 0.55 : 1.0));
+                        addRosePetal(fr, petalOpts, f, isBlush, nPts, nHair);
+                    }
+
+                    addSepals(fr, size * 0.88, false);
+                }
+
+                /**
+                 * Tightly furled opening rosebud cradled in green calyx sepals.
+                 */
+                function addRoseBud(center, axis, size, isBlush = false) {
+                    const fr = frame(center, axis);
+                    const baseAz = rnd(0, TAU);
+                    const petals = 10;
+
+                    for (let p = 0; p < petals; p++) {
+                        const f = p / (petals - 1);
+                        const az = baseAz + p * GOLDEN_ANGLE;
+                        const L = size * (0.62 + 0.36 * f);
+                        const W = L * (0.56 + 0.16 * f);
+                        const petalOpts = {
+                            az,
+                            L,
+                            W,
+                            r0: size * (0.02 + 0.10 * f),
+                            z0: 0,
+                            phi0: 0.08 + 0.26 * f,
+                            a1: -0.08 + 0.24 * f,
+                            a2: 0.12 + 0.32 * f * f,
+                            lip: 0.22 + 0.48 * f * f,
+                            lipOut: 0.03 + 0.07 * f,
+                            wrap: 0.96 - 0.18 * f,
+                            cup: 0.35,
+                            ruf: 0.05,
+                            notch: 0.03,
+                            ph: rnd(0, TAU)
+                        };
+                        addRosePetal(fr, petalOpts, f * 0.75, isBlush, Math.round(680 * DENSITY_SCALE), Math.round(26 * (IS_MOBILE ? 0.55 : 1.0)));
+                    }
+
+                    addSepals(fr, size * 0.95, true);
+                }
+
+                /**
+                 * Serrated rose leaflet (pointed oval with fine sawtooth margin and pale center vein).
+                 */
+                function addRoseLeaflet(origin, axis, az, L, W) {
+                    const fr = frame(origin, axis);
+                    const ca = Math.cos(az);
+                    const sa = Math.sin(az);
+                    const pts = Math.round(2400 * DENSITY_SCALE);
+
+                    for (let i = 0; i < pts; i++) {
+                        const u = Math.pow(rand(), 0.85);
+                        const v = rnd(-1, 1);
+                        const av = Math.abs(v);
+                        // Serrated rose leaf margin
+                        const serrate = 1 + 0.065 * Math.sin(u * 38.0) * smooth(0.1, 0.88, u);
+                        const halfW = W * Math.pow(Math.sin(Math.PI * Math.pow(u, 0.72)), 0.78) * serrate;
+                        const droop = 0.24 * L * u * u;
+                        const fold = 0.07 * halfW * av;
+                        const rad = u * L;
+                        const tang = v * halfW;
+                        const z = -droop + fold;
+                        const P = [ca * rad - sa * tang, sa * rad + ca * tang, z];
+                        const Wp = fr.pt(P);
+
+                        let c = mix3(COL.leafDeep, COL.leafMid, 0.2 + 0.7 * u);
+                        // Delicate central midrib & diagonal veins
+                        const vein = Math.exp(-Math.pow(av / 0.045, 2)) * 0.55;
+                        const edgeTint = smooth(0.84, 1.0, av) * 0.4;
+                        c = mix3(c, COL.leafRim, Math.min(1, vein + edgeTint));
+                        const sh = rnd(0.68, 1.15) * (0.65 + 0.35 * u);
+                        put(PTS, Wp, c.map(x => Math.min(1, x * sh)), [0, 0, 0], rand(), 0);
+                        if (i % 20 === 0) surfSamples.push(Wp);
+                    }
+                }
+
+                /**
+                 * Compound rose foliage spray (3 leaflets on a short twig).
+                 */
+                function addRoseLeafSpray(origin, axis, baseAz, scale) {
+                    addRoseLeaflet(origin, axis, baseAz, scale * 0.78, scale * 0.26);
+                    addRoseLeaflet(origin, axis, baseAz + 0.65, scale * 0.56, scale * 0.19);
+                    addRoseLeaflet(origin, axis, baseAz - 0.65, scale * 0.56, scale * 0.19);
+                }
+
+                /**
+                 * Curved woody rose stem with delicate rose thorns.
+                 */
+                function addThornyStem(a, ctrl, b, rad) {
+                    const stemPts = Math.round(2800 * DENSITY_SCALE);
+                    for (let i = 0; i < stemPts; i++) {
+                        const t = rand();
+                        const m = 1 - t;
+                        const th = rnd(0, TAU);
+                        const c = [0, 1, 2].map(q => m * m * a[q] + 2 * m * t * ctrl[q] + t * t * b[q]);
+                        const n = [Math.cos(th), 0, Math.sin(th)];
+                        const p = [c[0] + n[0] * rad, c[1], c[2] + n[2] * rad];
+                        const sh = (0.3 + 0.75 * Math.max(0, n[0] * LIGHT[0] + Math.abs(n[2]) * LIGHT[2])) * rnd(0.8, 1.15);
+                        put(PTS, p, COL.stemCol.map(x => Math.min(1, x * sh)), [0, 0, 0], rand(), 0);
+                        if (i % 38 === 0) surfSamples.push(p);
+                    }
+
+                    // 4 tiny curved thorns per stem
+                    for (let k = 0; k < 4; k++) {
+                        const t = 0.22 + k * 0.18 + rnd(-0.04, 0.04);
+                        const m = 1 - t;
+                        const base = [0, 1, 2].map(q => m * m * a[q] + 2 * m * t * ctrl[q] + t * t * b[q]);
+                        const ang = k * 2.2 + rnd(0, 1.2);
+                        const dir = [Math.cos(ang), -0.35, Math.sin(ang)];
+                        for (let j = 0; j < 75; j++) {
+                            const s = rand();
+                            const rTh = rad * 0.9 * (1 - s);
+                            const p = [
+                                base[0] + dir[0] * (rad + s * 0.085) + rnd(-rTh, rTh) * 0.35,
+                                base[1] + dir[1] * s * 0.085 - s * s * 0.03 + rnd(-rTh, rTh) * 0.35,
+                                base[2] + dir[2] * (rad + s * 0.085) + rnd(-rTh, rTh) * 0.35
+                            ];
+                            const col = mix3(COL.stemCol, COL.thornCol, smooth(0.15, 0.8, s));
+                            put(PTS, p, col, [0, 0, 0], rand(), 0);
+                        }
+                    }
+                }
+
+                /**
+                 * Build the full velvet rose bouquet & luminous horizontal point-line threads.
+                 */
+                function buildScene() {
+                    const root = [0.08, -2.55, -0.35];
+
+                    const roses = [
+                        // Primary velvet crimson rose (upper-left)
+                        { c: [-0.62, 0.84, 0.08],  a: [-0.45, 0.25, 0.85], size: 0.98, petals: 28, blush: false, density: 1350 },
+                        // Warm champagne-blush center-right hero rose
+                        { c: [0.64, 0.22, 0.26],   a: [0.34, 0.08, 0.93],  size: 1.06, petals: 30, blush: true,  density: 1450 },
+                        // Deep candlelit crimson lower-left rose
+                        { c: [-0.56, -0.82, 0.14], a: [-0.36, -0.32, 0.87], size: 0.96, petals: 26, blush: false, density: 1300 }
+                    ];
+
+                    const buds = [
+                        // Tall upper-right opening rosebud
+                        { c: [0.38, 1.32, -0.22],  a: [0.22, 0.92, 0.32],  size: 0.62, blush: true },
+                        // Soft lower-right leaning bud
+                        { c: [0.84, -0.86, -0.06], a: [0.46, -0.68, 0.56], size: 0.66, blush: false }
+                    ];
+
+                    for (const f of [...roses, ...buds]) {
+                        const ax = norm(f.a);
+                        const back = [
+                            f.c[0] - ax[0] * 0.62,
+                            f.c[1] - ax[1] * 0.62 - 0.32,
+                            f.c[2] - ax[2] * 0.62
+                        ];
+                        addThornyStem(f.c, back, root, 0.032);
+                    }
+
+                    // Lush rose foliage framing the stems
+                    addRoseLeafSpray([0.04, 0.62, -0.30],  [0.24, 0.86, 0.38], 0.35, 0.88);
+                    addRoseLeafSpray([-0.08, -0.18, -0.32], [-0.28, 0.82, 0.42], 2.75, 0.92);
+                    addRoseLeafSpray([0.22, -0.58, -0.34], [0.52, 0.66, 0.36], -0.15, 0.96);
+                    addRoseLeafSpray([-0.14, -1.35, -0.30], [-0.46, 0.58, 0.44], 3.15, 0.86);
+                    addRoseLeafSpray([0.56, 0.86, -0.36],  [0.56, 0.64, 0.28], 0.45, 0.72);
+
+                    for (const b of buds) {
+                        addRoseBud(b.c, b.a, b.size, b.blush);
+                    }
+                    for (const r of roses) {
+                        addRose(r.c, r.a, r.size, { petals: r.petals, blush: r.blush, density: r.density });
+                    }
+
+                    // Signature horizontal point-line threads linking surface silhouettes (champagne-tinted)
+                    const bins = new Map();
+                    const bh = 0.024;
+                    surfSamples.forEach((p, i) => {
+                        const k = Math.floor(p[1] / bh);
+                        if (!bins.has(k)) bins.set(k, []);
+                        bins.get(k).push(i);
+                    });
+
+                    let made = 0;
+                    let guard = 0;
+                    const maxConn = IS_MOBILE ? 2200 : 4800;
+                    while (made < maxConn && guard++ < 160000) {
+                        const a = surfSamples[(rand() * surfSamples.length) | 0];
+                        const row = bins.get(Math.floor(a[1] / bh) + ((rand() * 3) | 0) - 1);
+                        if (!row) continue;
+                        const b = surfSamples[row[(rand() * row.length) | 0]];
+                        const dx = Math.abs(a[0] - b[0]);
+                        if (dx < 0.24 || dx > 1.32) continue;
+                        const z = Math.min(a[2], b[2]) - rnd(0.2, 0.5);
+                        const g = rnd(0.32, 0.88);
+                        const col = [g * 0.98, g * 0.86, g * 0.78]; // Warm champagne thread
+                        put(CONN, [a[0], a[1], z], col, [0, 0, 0], rand(), 0);
+                        put(CONN, [b[0], b[1], z], col, [0, 0, 0], rand(), 0);
+                        made++;
+                    }
+                }
+
+                buildScene();
+
+                // Vertex & Fragment shaders (with smooth uIntensity for card readability vs Admire Roses mode)
+                const VS = `
+                    attribute vec3 aPos, aCol, aVec;
+                    attribute vec2 aSF;
+                    uniform mat3 uR;
+                    uniform float uT, uF, uAsp, uPs, uAlpha, uBias, uHair, uIntensity;
+                    varying vec4 vC;
+
+                    vec3 flow(vec3 p, float t){
+                        return vec3(
+                            sin(p.y * 1.9 + t * 0.55) + 0.6 * sin(p.z * 3.1 + p.x * 1.3 + t * 0.37),
+                            sin(p.x * 2.2 + t * 0.47 + 1.7) + 0.6 * sin(p.z * 2.7 - t * 0.41 + p.y * 0.9),
+                            sin(p.x * 2.9 + p.y * 1.1 + t * 0.43) + 0.6 * sin(p.y * 2.5 - t * 0.52)
+                        );
+                    }
+
+                    void main(){
+                        float s = aSF.x;
+                        float tip = aSF.y;
+                        vec3 p = aPos;
+                        p += 0.042 * flow(p, uT);
+                        p += 0.011 * flow(p * 3.7 + 4.0, uT * 1.9);
+                        p += 0.0032 * vec3(sin(uT * 2.3 + s * 90.0), cos(uT * 2.9 + s * 70.0), sin(uT * 1.7 + s * 50.0));
+                        vec3 hv = aVec * uHair * (0.7 + 0.5 * sin(uT * 1.4 + s * 40.0));
+                        hv += length(aVec) * 0.4 * vec3(sin(uT * 2.1 + s * 61.0), cos(uT * 1.7 + s * 47.0), sin(uT * 1.3 + s * 29.0));
+                        p += tip * hv;
+
+                        vec3 q = uR * p;
+                        float w = 6.0 - q.z;
+                        gl_Position = vec4(q.x * uF / uAsp, (q.y + 0.20) * uF, (-q.z * 0.15 - uBias) * w, w);
+                        gl_PointSize = uPs * 6.0 / w;
+                        vC = vec4(aCol * uIntensity, uAlpha * (1.0 - 0.45 * tip));
+                    }
+                `;
+
+                const FS = `
+                    precision mediump float;
+                    varying vec4 vC;
+                    void main(){
+                        gl_FragColor = vC;
+                    }
+                `;
+
+                function compileShader(type, src) {
+                    const s = gl.createShader(type);
+                    gl.shaderSource(s, src);
+                    gl.compileShader(s);
+                    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+                        throw new Error(gl.getShaderInfoLog(s));
+                    }
+                    return s;
+                }
+
+                const prog = gl.createProgram();
+                gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, VS));
+                gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, FS));
+                gl.linkProgram(prog);
+                gl.useProgram(prog);
+
+                const loc = {};
+                ['aPos', 'aCol', 'aVec', 'aSF'].forEach(n => {
+                    loc[n] = gl.getAttribLocation(prog, n);
+                });
+
+                const U = {};
+                ['uR', 'uT', 'uF', 'uAsp', 'uPs', 'uAlpha', 'uBias', 'uHair', 'uIntensity'].forEach(n => {
+                    U[n] = gl.getUniformLocation(prog, n);
+                });
+
+                function makeBuf(arr) {
+                    const b = gl.createBuffer();
+                    gl.bindBuffer(gl.ARRAY_BUFFER, b);
+                    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW);
+                    return { b, n: arr.length / 11 };
+                }
+
+                const B = {
+                    pts: makeBuf(PTS),
+                    hair: makeBuf(HAIR),
+                    conn: makeBuf(CONN)
+                };
+
+                function bindBuf(o) {
+                    gl.bindBuffer(gl.ARRAY_BUFFER, o.b);
+                    const S = 44;
+                    gl.enableVertexAttribArray(loc.aPos);
+                    gl.vertexAttribPointer(loc.aPos, 3, gl.FLOAT, false, S, 0);
+                    gl.enableVertexAttribArray(loc.aCol);
+                    gl.vertexAttribPointer(loc.aCol, 3, gl.FLOAT, false, S, 12);
+                    gl.enableVertexAttribArray(loc.aVec);
+                    gl.vertexAttribPointer(loc.aVec, 3, gl.FLOAT, false, S, 24);
+                    gl.enableVertexAttribArray(loc.aSF);
+                    gl.vertexAttribPointer(loc.aSF, 2, gl.FLOAT, false, S, 36);
+                }
+
+                let W = window.innerWidth;
+                let H = window.innerHeight;
+                let lastResizeW = 0;
+                let lastResizeH = 0;
+                function resize(force = false) {
+                    const nextW = window.innerWidth;
+                    const nextH = window.innerHeight;
+                    // Avoid jarring resize stutters when Android Chrome shows/hides the URL bar while scrolling
+                    if (!force && nextW === lastResizeW && Math.abs(nextH - lastResizeH) < 140) {
+                        return;
+                    }
+                    lastResizeW = nextW;
+                    lastResizeH = nextH;
+                    const dpr = Math.min(window.devicePixelRatio || 1, IS_MOBILE ? 1.5 : 2);
+                    W = nextW;
+                    H = nextH;
+                    cv.width = Math.max(1, Math.floor(W * dpr));
+                    cv.height = Math.max(1, Math.floor(H * dpr));
+                    gl.viewport(0, 0, cv.width, cv.height);
+                }
+                window.addEventListener('resize', () => resize(false));
+                window.addEventListener('orientationchange', () => setTimeout(() => resize(true), 180));
+                cv.addEventListener('webglcontextlost', e => e.preventDefault());
+                resize(true);
+
+                const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
+                window.addEventListener('pointermove', e => {
+                    if (e.pointerType === 'touch') return;
+                    mouse.tx = (e.clientX / Math.max(1, W)) * 2 - 1;
+                    mouse.ty = (e.clientY / Math.max(1, H)) * 2 - 1;
+                });
+
+                // Passive touch parallax so scrolling/swiping gently tilts the 3D roses on Android
+                window.addEventListener('touchmove', e => {
+                    if (!e.touches || !e.touches.length) return;
+                    const touch = e.touches[0];
+                    mouse.tx = ((touch.clientX / Math.max(1, W)) * 2 - 1) * 0.75;
+                    mouse.ty = ((touch.clientY / Math.max(1, H)) * 2 - 1) * 0.55;
+                }, { passive: true });
+                window.addEventListener('touchend', () => {
+                    mouse.tx *= 0.35;
+                    mouse.ty *= 0.35;
+                }, { passive: true });
+
+                let paused = false;
+                let t = 0;
+                let last = performance.now();
+                let currentIntensity = 0.86;
+                let targetIntensity = 0.86;
+
+                window.addEventListener('keydown', e => {
+                    if (e.code === 'Space' && e.target === document.body) {
+                        paused = !paused;
+                        e.preventDefault();
+                    }
+                });
+
+                function renderLoop(now) {
+                    const dt = Math.min(0.05, (now - last) / 1000);
+                    last = now;
+                    if (!paused) t += dt;
+
+                    mouse.x += (mouse.tx - mouse.x) * 0.05;
+                    mouse.y += (mouse.ty - mouse.y) * 0.05;
+                    currentIntensity += (targetIntensity - currentIntensity) * 0.06;
+
+                    const ay = Math.sin(t * 0.22) * 0.11 + mouse.x * 0.26;
+                    const ax = Math.sin(t * 0.16 + 1.0) * 0.045 + mouse.y * 0.15;
+                    const cy = Math.cos(ay), sy = Math.sin(ay);
+                    const cx = Math.cos(ax), sx = Math.sin(ax);
+                    const R = [cy, sx * sy, -cx * sy, 0, cx, sx, sy, -sx * cy, cx * cy];
+                    const asp = cv.width / cv.height;
+
+                    gl.depthMask(true);
+                    // Exact espresso-950 (#100D0C) background clear color
+                    gl.clearColor(0.063, 0.051, 0.047, 1.0);
+                    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+                    gl.enable(gl.DEPTH_TEST);
+                    gl.depthFunc(gl.LEQUAL);
+
+                    gl.uniformMatrix3fv(U.uR, false, R);
+                    gl.uniform1f(U.uT, t);
+                    gl.uniform1f(U.uAsp, asp);
+                    // Generous framing for tall Android portrait screens as well as desktop
+                    const fovScale = asp < 0.85
+                        ? Math.min(6 / 2.05, (6 * asp) / 1.48)
+                        : Math.min(6 / 2.05, (6 * asp) / 1.85);
+                    gl.uniform1f(U.uF, fovScale);
+                    const basePs = (Math.min(cv.height, cv.width * 1.2) / 900) * (IS_MOBILE ? 3.2 : 2.45);
+                    gl.uniform1f(U.uPs, Math.max(IS_MOBILE ? 2.1 : 1.6, basePs));
+                    gl.uniform1f(U.uHair, 1.0 + 0.42 * Math.sin(t * 0.55));
+                    gl.uniform1f(U.uIntensity, currentIntensity);
+
+                    gl.disable(gl.BLEND);
+                    gl.depthMask(true);
+                    gl.uniform1f(U.uAlpha, 1.0);
+                    gl.uniform1f(U.uBias, 0.0);
+                    bindBuf(B.pts);
+                    gl.drawArrays(gl.POINTS, 0, B.pts.n);
+
+                    gl.enable(gl.BLEND);
+                    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+                    gl.depthMask(false);
+                    gl.uniform1f(U.uAlpha, 0.17);
+                    bindBuf(B.conn);
+                    gl.drawArrays(gl.LINES, 0, B.conn.n);
+
+                    gl.uniform1f(U.uAlpha, 0.62);
+                    gl.uniform1f(U.uBias, 0.004);
+                    bindBuf(B.hair);
+                    gl.drawArrays(gl.LINES, 0, B.hair.n);
+
+                    requestAnimationFrame(renderLoop);
+                }
+
+                requestAnimationFrame(renderLoop);
+
+                return {
+                    setTargetIntensity(val) {
+                        targetIntensity = val;
+                    }
+                };
+            })();
+
+            /* ================================================================
+             * 3. CANDLELIT FLOATING EMBERS & WARM SPARKLE CANVAS
+             * ================================================================ */
+            const EmberSystem = (() => {
+                const canvas = document.getElementById('emberCanvas');
+                if (!canvas) return { burst: () => {} };
+                const ctx = canvas.getContext('2d');
+                let w = 0, h = 0, dpr = 1;
+                let lastW = 0, lastH = 0;
+
+                const ambientParticles = [];
+                const burstParticles = [];
+                const colors = ['#F2DEC0', '#E5C392', '#D4A86A', '#D98A6C', '#76A6A8'];
+
+                function resize(force = false) {
+                    const nextW = window.innerWidth;
+                    const nextH = window.innerHeight;
+                    if (!force && nextW === lastW && Math.abs(nextH - lastH) < 140) return;
+                    lastW = nextW;
+                    lastH = nextH;
+                    dpr = Math.min(window.devicePixelRatio || 1, IS_MOBILE ? 1.5 : 2);
+                    w = nextW;
+                    h = nextH;
+                    canvas.width = Math.max(1, Math.floor(w * dpr));
+                    canvas.height = Math.max(1, Math.floor(h * dpr));
+                    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                }
+
+                function spawnAmbient(initial = false) {
+                    return {
+                        x: Math.random() * w,
+                        y: initial ? Math.random() * h : h + 12,
+                        r: 0.9 + Math.random() * 1.9,
+                        vx: (Math.random() - 0.5) * 0.22,
+                        vy: -(0.16 + Math.random() * 0.34),
+                        phase: Math.random() * Math.PI * 2,
+                        alpha: 0.16 + Math.random() * 0.42,
+                        color: colors[(Math.random() * colors.length) | 0]
+                    };
+                }
+
+                resize(true);
+                window.addEventListener('resize', () => resize(false));
+                window.addEventListener('orientationchange', () => setTimeout(() => resize(true), 180));
+                const ambientCount = IS_MOBILE ? 18 : 34;
+                for (let i = 0; i < ambientCount; i++) {
+                    ambientParticles.push(spawnAmbient(true));
+                }
+
+                function burst(x, y, count = 26) {
+                    for (let i = 0; i < count; i++) {
+                        const ang = Math.random() * Math.PI * 2;
+                        const spd = 0.8 + Math.random() * 2.8;
+                        burstParticles.push({
+                            x,
+                            y,
+                            vx: Math.cos(ang) * spd,
+                            vy: Math.sin(ang) * spd - 0.9,
+                            r: 1.2 + Math.random() * 2.2,
+                            life: 1.0,
+                            decay: 0.012 + Math.random() * 0.014,
+                            color: colors[(Math.random() * 4) | 0]
+                        });
+                    }
+                }
+
+                function tick() {
+                    ctx.clearRect(0, 0, w, h);
+
+                    // Slow candlelit embers drifting upward
+                    for (let i = 0; i < ambientParticles.length; i++) {
+                        const p = ambientParticles[i];
+                        p.phase += 0.015;
+                        p.x += p.vx + Math.sin(p.phase) * 0.18;
+                        p.y += p.vy;
+                        if (p.y < -16) {
+                            ambientParticles[i] = spawnAmbient(false);
+                            continue;
+                        }
+                        const flicker = p.alpha * (0.65 + 0.35 * Math.sin(p.phase * 1.7));
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                        ctx.fillStyle = p.color;
+                        ctx.globalAlpha = flicker;
+                        ctx.fill();
+                    }
+
+                    // Warm celebratory sparkle bursts
+                    for (let i = burstParticles.length - 1; i >= 0; i--) {
+                        const b = burstParticles[i];
+                        b.x += b.vx;
+                        b.y += b.vy;
+                        b.vx *= 0.97;
+                        b.vy = b.vy * 0.97 + 0.025;
+                        b.life -= b.decay;
+                        if (b.life <= 0) {
+                            burstParticles.splice(i, 1);
+                            continue;
+                        }
+                        ctx.beginPath();
+                        ctx.arc(b.x, b.y, b.r * b.life, 0, Math.PI * 2);
+                        ctx.fillStyle = b.color;
+                        ctx.globalAlpha = b.life * 0.85;
+                        ctx.fill();
+                    }
+
+                    ctx.globalAlpha = 1;
+                    requestAnimationFrame(tick);
+                }
+
+                requestAnimationFrame(tick);
+
+                return { burst };
+            })();
+
+            /* ================================================================
+             * 4. UI REFERENCES, MEMORY ICONS & STATE
+             * ================================================================ */
+            const el = {
+                mainStage: document.getElementById('mainStage'),
+                ambientVeil: document.getElementById('ambientVeil'),
+                admireHint: document.getElementById('admireHint'),
+                btnAdmireRoses: document.getElementById('btnAdmireRoses'),
+                admireRosesLabel: document.getElementById('admireRosesLabel'),
+                btnReturnFromRoses: document.getElementById('btnReturnFromRoses'),
+                btnSealAgain: document.getElementById('btnSealAgain'),
+                btnSound: document.getElementById('btnSound'),
+                iconSoundOn: document.getElementById('iconSoundOn'),
+                iconSoundOff: document.getElementById('iconSoundOff'),
+                soundLabel: document.getElementById('soundLabel'),
+
+                sealedEnvelopeView: document.getElementById('sealedEnvelopeView'),
+                envelopeCard: document.getElementById('envelopeCard'),
+                envelopeYear: document.getElementById('envelopeYear'),
+                envelopeRecipient: document.getElementById('envelopeRecipient'),
+                envelopeWhisper: document.getElementById('envelopeWhisper'),
+
+                openedKeepsakeView: document.getElementById('openedKeepsakeView'),
+                photoFrame: document.getElementById('photoFrame'),
+                portraitImg: document.getElementById('portraitImg'),
+                crestFallback: document.getElementById('crestFallback'),
+                heroYear: document.getElementById('heroYear'),
+                heroHeadline: document.getElementById('heroHeadline'),
+                heroRecipient: document.getElementById('heroRecipient'),
+                heroDegree: document.getElementById('heroDegree'),
+
+                btnSleepingCat: document.getElementById('btnSleepingCat'),
+                letterSalutation: document.getElementById('letterSalutation'),
+                letterDate: document.getElementById('letterDate'),
+                letterBody: document.getElementById('letterBody'),
+                letterClosing: document.getElementById('letterClosing'),
+                letterSender: document.getElementById('letterSender'),
+
+                memoriesGrid: document.getElementById('memoriesGrid'),
+                prideNoteText: document.getElementById('prideNoteText'),
+                prideNoteCounter: document.getElementById('prideNoteCounter'),
+                btnNextNote: document.getElementById('btnNextNote'),
+                btnQuietToast: document.getElementById('btnQuietToast'),
+                footerDedication: document.getElementById('footerDedication'),
+
+                toast: document.getElementById('toast'),
+                toastIcon: document.getElementById('toastIcon'),
+                toastText: document.getElementById('toastText')
+            };
+
+            const MEMORY_ICONS = {
+                cat: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10V4l4 3h6l4-3v6c0 4.8-3.1 8-7 8s-7-3.2-7-8z"></path><path d="M9.5 11.5h.01M14.5 11.5h.01"></path><path d="M10.5 14.5c.6.6 2.4.6 3 0"></path></svg>`,
+                wave: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0"></path><path d="M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0" opacity="0.65"></path><path d="M16 6a3 3 0 1 1-4.2 2.7A2.2 2.2 0 1 0 16 6z"></path></svg>`,
+                moon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`,
+                spark: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"></path></svg>`,
+                cap: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>`
+            };
+
+            let isOpened = false;
+            let isAdmiringRoses = false;
+            let currentNoteIdx = 0;
+            let toastTimer = null;
+
+            function showToast(message, icon = '✨') {
+                el.toastIcon.textContent = icon;
+                el.toastText.textContent = message;
+                el.toast.classList.remove('opacity-0', 'translate-y-4');
+                el.toast.classList.add('opacity-100', 'translate-y-0');
+
+                if (toastTimer) clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    el.toast.classList.add('opacity-0', 'translate-y-4');
+                    el.toast.classList.remove('opacity-100', 'translate-y-0');
+                }, 3100);
+            }
+
+            // Fallback handler if a custom photo URL fails to load
+            window.__handlePortraitError = function () {
+                el.photoFrame.classList.add('hidden');
+                el.crestFallback.classList.remove('hidden');
+            };
+
+            /**
+             * Render all personalized copy, portrait/crest, interactive memory cards,
+             * and pride notes from KEEPSAKE_CONFIG.
+             */
+            function renderKeepsake() {
+                const name = (KEEPSAKE_CONFIG.recipient || '').trim() || 'My Love';
+                const envelopeName = (KEEPSAKE_CONFIG.envelopeRecipient || '').trim() || name;
+                const yearText = (KEEPSAKE_CONFIG.year || '').trim()
+                    ? `Class of ${KEEPSAKE_CONFIG.year.trim().replace(/^class of\s*/i, '')}`
+                    : 'Class of 2026';
+
+                document.title = `For ${name} — ${yearText}`;
+
+                // Envelope
+                el.envelopeYear.textContent = yearText;
+                el.envelopeRecipient.textContent = envelopeName;
+                el.envelopeWhisper.textContent = (KEEPSAKE_CONFIG.whisper || '').trim();
+
+                // Portrait vs Crest
+                const photoUrl = (KEEPSAKE_CONFIG.photoUrl || '').trim();
+                if (photoUrl) {
+                    el.portraitImg.src = photoUrl;
+                    el.photoFrame.classList.remove('hidden');
+                    el.crestFallback.classList.add('hidden');
+                } else {
+                    el.photoFrame.classList.add('hidden');
+                    el.crestFallback.classList.remove('hidden');
+                }
+
+                // Hero
+                el.heroYear.textContent = yearText;
+                el.heroHeadline.textContent = (KEEPSAKE_CONFIG.headline || 'Congratulations, my love').trim();
+                el.heroRecipient.textContent = name;
+                el.heroDegree.textContent = (KEEPSAKE_CONFIG.degree || '').trim();
+
+                // Letter
+                el.letterSalutation.textContent = (KEEPSAKE_CONFIG.salutation || `Dearest ${name},`).trim();
+                el.letterDate.textContent = (KEEPSAKE_CONFIG.dateLabel || 'Graduation Day').trim();
+                el.letterBody.textContent = (KEEPSAKE_CONFIG.letter || '').trim();
+                el.letterClosing.textContent = (KEEPSAKE_CONFIG.closing || 'Forever proud of you,').trim();
+                el.letterSender.textContent = (KEEPSAKE_CONFIG.sender || 'Always Yours').trim();
+
+                // Footer
+                el.footerDedication.textContent = (KEEPSAKE_CONFIG.footerNote || '').trim();
+
+                // Interactive Memory Cards
+                renderMemories();
+
+                // Pride Notes
+                renderPrideNote(0, false);
+            }
+
+            function renderMemories() {
+                el.memoriesGrid.innerHTML = '';
+                const memories = Array.isArray(KEEPSAKE_CONFIG.memories) ? KEEPSAKE_CONFIG.memories : [];
+
+                memories.forEach((mem, idx) => {
+                    const card = document.createElement('button');
+                    card.type = 'button';
+                    card.setAttribute('aria-expanded', 'false');
+                    card.className = 'group relative text-left rounded-[1.4rem] p-5 bg-espresso-900/[0.78] hover:bg-espresso-850/[0.86] border border-champagne-300/20 hover:border-champagne-300/40 backdrop-blur-md shadow-xl transition-all duration-500 flex flex-col justify-between min-h-[11.5rem] cursor-pointer';
+
+                    const iconMarkup = MEMORY_ICONS[mem.icon] || MEMORY_ICONS.spark;
+                    card.innerHTML = `
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-3.5">
+                                <span class="w-10 h-10 rounded-full bg-champagne-400/10 border border-champagne-300/25 text-champagne-300 flex items-center justify-center group-hover:scale-105 transition-transform">
+                                    ${iconMarkup}
+                                </span>
+                                <span class="memory-pill text-[10px] uppercase tracking-[0.22em] text-champagne-300/75 group-hover:text-champagne-200 transition-colors">
+                                    Tap to open
+                                </span>
+                            </div>
+                            <h4 class="font-serif text-lg text-parchment-100 leading-snug mb-2"></h4>
+                            <p class="memory-note text-xs sm:text-[0.83rem] text-parchment-200/90 leading-relaxed hidden opacity-0 transition-opacity duration-500"></p>
+                        </div>
+                        <p class="memory-hint text-xs italic text-parchment-300/75 mt-2">
+                            A quiet note tucked inside...
+                        </p>
+                    `;
+
+                    card.querySelector('h4').textContent = mem.title || `Memory ${idx + 1}`;
+                    card.querySelector('.memory-note').textContent = mem.note || '';
+
+                    card.addEventListener('click', (evt) => {
+                        const noteEl = card.querySelector('.memory-note');
+                        const hintEl = card.querySelector('.memory-hint');
+                        const pillEl = card.querySelector('.memory-pill');
+                        const revealed = card.getAttribute('aria-expanded') === 'true';
+
+                        if (!revealed) {
+                            card.setAttribute('aria-expanded', 'true');
+                            hintEl.classList.add('hidden');
+                            noteEl.classList.remove('hidden');
+                            requestAnimationFrame(() => noteEl.classList.remove('opacity-0'));
+                            pillEl.textContent = 'Opened';
+                            card.classList.add('border-champagne-300/45', 'bg-espresso-850/[0.86]');
+
+                            MellowAudio.playGentleNote(idx + 1);
+                            const rect = card.getBoundingClientRect();
+                            EmberSystem.burst(
+                                evt.clientX || rect.left + rect.width / 2,
+                                evt.clientY || rect.top + rect.height / 2,
+                                18
+                            );
+                        } else {
+                            card.setAttribute('aria-expanded', 'false');
+                            noteEl.classList.add('opacity-0');
+                            setTimeout(() => noteEl.classList.add('hidden'), 200);
+                            hintEl.classList.remove('hidden');
+                            pillEl.textContent = 'Tap to open';
+                            card.classList.remove('border-champagne-300/45', 'bg-espresso-850/[0.86]');
+                        }
+                    });
+
+                    el.memoriesGrid.appendChild(card);
+                });
+            }
+
+            function renderPrideNote(idx, animate = true) {
+                const notes = Array.isArray(KEEPSAKE_CONFIG.prideNotes) && KEEPSAKE_CONFIG.prideNotes.length
+                    ? KEEPSAKE_CONFIG.prideNotes
+                    : ["I am endlessly proud of who you are becoming."];
+
+                currentNoteIdx = ((idx % notes.length) + notes.length) % notes.length;
+
+                if (animate) {
+                    el.prideNoteText.classList.add('opacity-0');
+                    setTimeout(() => {
+                        el.prideNoteText.textContent = `"${notes[currentNoteIdx]}"`;
+                        el.prideNoteCounter.textContent = `Note ${currentNoteIdx + 1} of ${notes.length}`;
+                        el.prideNoteText.classList.remove('opacity-0');
+                    }, 180);
+                } else {
+                    el.prideNoteText.textContent = `"${notes[currentNoteIdx]}"`;
+                    el.prideNoteCounter.textContent = `Note ${currentNoteIdx + 1} of ${notes.length}`;
+                }
+            }
+
+            /* ================================================================
+             * 5. INTERACTIONS: ENVELOPE, ADMIRE ROSES, CAT, NOTES & TOAST
+             * ================================================================ */
+            function openEnvelope(evt) {
+                if (isOpened) return;
+                isOpened = true;
+
+                MellowAudio.playWarmOpenChord();
+                RoseGardenEngine.setTargetIntensity(0.66);
+
+                const rect = el.envelopeCard.getBoundingClientRect();
+                const cx = (evt && evt.clientX) ? evt.clientX : rect.left + rect.width / 2;
+                const cy = (evt && evt.clientY) ? evt.clientY : rect.top + rect.height / 2;
+                EmberSystem.burst(cx, cy, 42);
+
+                el.sealedEnvelopeView.classList.add('opacity-0', 'scale-95', 'transition-all', 'duration-500');
+                setTimeout(() => {
+                    el.sealedEnvelopeView.classList.add('hidden');
+                    el.openedKeepsakeView.classList.remove('hidden');
+                    el.openedKeepsakeView.classList.add('flex', 'animate-gentle-rise');
+                    el.btnSealAgain.classList.remove('hidden');
+                    el.btnSealAgain.classList.add('inline-flex');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }, 420);
+            }
+
+            function closeEnvelope() {
+                if (!isOpened) return;
+                isOpened = false;
+
+                if (isAdmiringRoses) toggleAdmireRoses(false);
+                RoseGardenEngine.setTargetIntensity(0.86);
+
+                el.openedKeepsakeView.classList.add('hidden');
+                el.openedKeepsakeView.classList.remove('flex', 'animate-gentle-rise');
+                el.btnSealAgain.classList.add('hidden');
+                el.btnSealAgain.classList.remove('inline-flex');
+
+                el.sealedEnvelopeView.classList.remove('hidden', 'opacity-0', 'scale-95');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            function toggleAdmireRoses(forceState) {
+                isAdmiringRoses = typeof forceState === 'boolean' ? forceState : !isAdmiringRoses;
+
+                if (isAdmiringRoses) {
+                    el.mainStage.classList.add('opacity-0', 'pointer-events-none', 'scale-[0.98]');
+                    el.ambientVeil.classList.add('opacity-15');
+                    el.admireHint.classList.remove('opacity-0', 'pointer-events-none');
+                    el.admireRosesLabel.textContent = 'Back';
+                    RoseGardenEngine.setTargetIntensity(1.08);
+                    MellowAudio.playGentleNote(4);
+                } else {
+                    el.mainStage.classList.remove('opacity-0', 'pointer-events-none', 'scale-[0.98]');
+                    el.ambientVeil.classList.remove('opacity-15');
+                    el.admireHint.classList.add('opacity-0', 'pointer-events-none');
+                    el.admireRosesLabel.textContent = 'Roses';
+                    RoseGardenEngine.setTargetIntensity(isOpened ? 0.66 : 0.86);
+                }
+            }
+
+            // Envelope open (click or Enter/Space keyboard activation)
+            el.envelopeCard.addEventListener('click', openEnvelope);
+            el.envelopeCard.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    openEnvelope();
+                }
+            });
+
+            // Fold envelope back
+            el.btnSealAgain.addEventListener('click', closeEnvelope);
+
+            // Admire Roses toggle + return on background tap
+            el.btnAdmireRoses.addEventListener('click', (e) => {
+                e.stopPropagation();
+                toggleAdmireRoses();
+            });
+            el.btnReturnFromRoses.addEventListener('click', (e) => {
+                e.stopPropagation();
+                toggleAdmireRoses(false);
+            });
+            document.addEventListener('click', (e) => {
+                if (isAdmiringRoses && !e.target.closest('header') && !e.target.closest('#admireHint')) {
+                    toggleAdmireRoses(false);
+                }
+            });
+
+            // Sound Toggle
+            el.btnSound.addEventListener('click', () => {
+                const on = MellowAudio.toggle();
+                el.iconSoundOn.classList.toggle('hidden', !on);
+                el.iconSoundOff.classList.toggle('hidden', on);
+                el.soundLabel.textContent = on ? 'Sound' : 'Muted';
+                if (on) {
+                    MellowAudio.playGentleNote(2);
+                    showToast('Soft felt-piano notes enabled', '🎹');
+                } else {
+                    showToast('Sound muted for quiet reading', '🌙');
+                }
+            });
+
+            // Interactive Sleeping Cat perched on the letter
+            const catWhispers = [
+                'Purrr... this sleepy little cat is very proud of you too.',
+                'Soft purrs & warm paws—take a slow breath tonight, graduate.',
+                'Even the sleepy cats agree: you earned every bit of rest ahead.'
+            ];
+            let catTapCount = 0;
+            el.btnSleepingCat.addEventListener('click', (evt) => {
+                MellowAudio.playPurrChord();
+                const rect = el.btnSleepingCat.getBoundingClientRect();
+                EmberSystem.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 16);
+                showToast(catWhispers[catTapCount % catWhispers.length], '🐾');
+                catTapCount++;
+            });
+
+            // Draw Another Pride Note
+            el.btnNextNote.addEventListener('click', (evt) => {
+                renderPrideNote(currentNoteIdx + 1, true);
+                MellowAudio.playGentleNote(currentNoteIdx);
+                const rect = el.btnNextNote.getBoundingClientRect();
+                EmberSystem.burst(
+                    evt.clientX || rect.left + rect.width / 2,
+                    evt.clientY || rect.top + rect.height / 2,
+                    14
+                );
+            });
+
+            // Raise a Quiet Toast
+            el.btnQuietToast.addEventListener('click', (evt) => {
+                MellowAudio.playToastChord();
+                const rect = el.btnQuietToast.getBoundingClientRect();
+                const cx = evt.clientX || rect.left + rect.width / 2;
+                const cy = evt.clientY || rect.top;
+                EmberSystem.burst(cx, cy, 45);
+                setTimeout(() => EmberSystem.burst(window.innerWidth * 0.3, window.innerHeight * 0.35, 22), 200);
+                setTimeout(() => EmberSystem.burst(window.innerWidth * 0.7, window.innerHeight * 0.35, 22), 380);
+                showToast(`Here's to you, ${KEEPSAKE_CONFIG.recipient} — forever proud of you.`, '🥂');
+            });
+
+            // Initialize card content on load
+            renderKeepsake();
+        })();
+    </script>
+</body>
+</html>
