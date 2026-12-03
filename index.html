@@ -540,9 +540,9 @@
             };
 
             /* ================================================================
-             * 1. CALM BEACH MUSIC, OCEAN WAVES & WARM FELT-PIANO ENGINE
-             *    Procedural slow coastal chords, twilight melody & gentle surf
-             *    routed through a shared master volume slider & soft limiter.
+             * 1. CALM BEACH MUSIC, SOFT OCEAN SWELL & WARM FELT-PIANO ENGINE
+             *    Artifact-free coastal chords, twilight melody & ultra-smooth
+             *    band-limited brown-noise surf routed through clean gain staging.
              * ================================================================ */
             const MellowAudio = (() => {
                 let enabled = true;
@@ -555,15 +555,16 @@
                 let barIndex = 0;
 
                 let limiter = null;
+                let compressor = null;
                 let masterGain = null;
-                let reverb = null;
-                let delay = null;
+                let spaceDelay = null;
                 let keysFilter = null;
                 let fxSynth = null;
                 let beachChordSynth = null;
                 let beachMelodySynth = null;
                 let waveNoise = null;
-                let waveFilter = null;
+                let waveHighpass = null;
+                let waveLowpass = null;
                 let waveGain = null;
                 let waveFreqLfo = null;
                 let waveAmpLfo = null;
@@ -591,11 +592,11 @@
                 function computeGain(pct) {
                     if (!enabled || pct <= 0) return 0;
                     const norm = Math.max(0, Math.min(1, pct / 100));
-                    // Smooth perceptual volume curve with generous headroom (protected by limiter)
-                    return Math.pow(norm, 1.45) * 1.35;
+                    // Smooth perceptual volume curve with clean headroom (zero clipping)
+                    return Math.pow(norm, 1.45) * 1.05;
                 }
 
-                function applyMasterGain(rampTime = 0.12) {
+                function applyMasterGain(rampTime = 0.14) {
                     if (!masterGain || typeof Tone === 'undefined') return;
                     try {
                         const target = computeGain(volumePercent);
@@ -610,91 +611,103 @@
                     if (initialized) return true;
                     if (typeof Tone === 'undefined') return false;
                     try {
-                        limiter = new Tone.Limiter(-2).toDestination();
-                        masterGain = new Tone.Gain(computeGain(volumePercent)).connect(limiter);
+                        // Smooth mastering chain to keep phone speakers full and crystal-clear
+                        limiter = new Tone.Limiter(-1.5).toDestination();
+                        compressor = new Tone.Compressor({
+                            threshold: -16,
+                            ratio: 3,
+                            attack: 0.04,
+                            release: 0.25
+                        }).connect(limiter);
 
-                        // Lush, lightweight freeverb + subtle echo for warm sunset-beach space
-                        reverb = new Tone.Freeverb({
-                            roomSize: 0.72,
-                            dampening: 1700,
-                            wet: 0.30
-                        }).connect(masterGain);
+                        masterGain = new Tone.Gain(computeGain(volumePercent)).connect(compressor);
 
-                        delay = new Tone.FeedbackDelay({
-                            delayTime: '4n.',
-                            feedback: 0.25,
-                            wet: 0.22
-                        }).connect(reverb);
-
+                        // Warm low-pass filter on keys to keep every note velvety and smooth
                         keysFilter = new Tone.Filter({
                             type: 'lowpass',
-                            frequency: 980,
+                            frequency: 1150,
                             rolloff: -12,
-                            Q: 0.55
-                        }).connect(delay);
+                            Q: 0.45
+                        }).connect(masterGain);
 
-                        // 1) Interactive warm felt-piano voice (clearer & fuller)
+                        // Clean native stereo ping-pong echo (replaces Freeverb to eliminate grainy static)
+                        spaceDelay = new Tone.PingPongDelay({
+                            delayTime: 0.46,
+                            feedback: 0.22,
+                            wet: 0.22
+                        }).connect(keysFilter);
+
+                        // 1) Interactive warm Rhodes/felt-piano voice (rich fundamental + soft overtones)
                         fxSynth = new Tone.PolySynth(Tone.Synth, {
-                            maxPolyphony: 8,
-                            oscillator: { type: 'triangle' },
-                            envelope: {
-                                attack: 0.08,
-                                decay: 1.5,
-                                sustain: 0.28,
-                                release: 2.8
-                            }
-                        }).connect(keysFilter);
-                        fxSynth.volume.value = -7;
-
-                        // 2) Slow, mellow sunset-beach electric-felt chords
-                        beachChordSynth = new Tone.PolySynth(Tone.Synth, {
                             maxPolyphony: 10,
-                            oscillator: { type: 'sine' },
+                            oscillator: { type: 'custom', partials: [1, 0.24, 0.06] },
                             envelope: {
-                                attack: 0.35,
-                                decay: 2.2,
-                                sustain: 0.42,
-                                release: 4.2
+                                attack: 0.06,
+                                decay: 1.4,
+                                sustain: 0.26,
+                                release: 2.4
                             }
-                        }).connect(keysFilter);
-                        beachChordSynth.volume.value = -10;
+                        }).connect(spaceDelay);
+                        fxSynth.volume.value = -8;
+
+                        // 2) Slow, mellow sunset-beach chords (zero voice-stealing pops)
+                        beachChordSynth = new Tone.PolySynth(Tone.Synth, {
+                            maxPolyphony: 14,
+                            oscillator: { type: 'custom', partials: [1, 0.18, 0.04] },
+                            envelope: {
+                                attack: 0.45,
+                                decay: 1.9,
+                                sustain: 0.42,
+                                release: 3.3
+                            }
+                        }).connect(spaceDelay);
+                        beachChordSynth.volume.value = -11;
 
                         // 3) Sparse, calm twilight shoreline melody notes
                         beachMelodySynth = new Tone.PolySynth(Tone.Synth, {
-                            maxPolyphony: 4,
+                            maxPolyphony: 6,
                             oscillator: { type: 'sine' },
                             envelope: {
-                                attack: 0.05,
-                                decay: 1.9,
+                                attack: 0.06,
+                                decay: 1.7,
                                 sustain: 0.12,
-                                release: 2.6
+                                release: 2.3
                             }
-                        }).connect(delay);
+                        }).connect(spaceDelay);
                         beachMelodySynth.volume.value = -12;
 
-                        // 4) Gentle rolling pink-noise ocean waves
-                        waveGain = new Tone.Gain(0.08).connect(masterGain);
-                        waveFilter = new Tone.Filter({
+                        // 4) Silky distant ocean swell: brown noise strictly band-limited (65Hz–235Hz)
+                        //    Base gain & frequency are set low so LFOs add cleanly without ever hissing
+                        waveGain = new Tone.Gain(0.006).connect(masterGain);
+                        waveLowpass = new Tone.Filter({
                             type: 'lowpass',
-                            frequency: 300,
-                            rolloff: -12,
-                            Q: 0.7
+                            frequency: 95,
+                            rolloff: -24,
+                            Q: 0.35
                         }).connect(waveGain);
 
-                        waveNoise = new Tone.Noise('pink').connect(waveFilter);
+                        waveHighpass = new Tone.Filter({
+                            type: 'highpass',
+                            frequency: 65,
+                            rolloff: -12,
+                            Q: 0.4
+                        }).connect(waveLowpass);
 
-                        // Slow ~12-second breathing tide swell for both brightness and level
+                        waveNoise = new Tone.Noise('brown').connect(waveHighpass);
+
+                        // Slow ~13-second breathing tide swell: sweeps gently between 95Hz and 235Hz
                         waveFreqLfo = new Tone.LFO({
-                            frequency: 0.082,
-                            min: 150,
-                            max: 560,
+                            frequency: 0.075,
+                            min: 0,
+                            max: 140,
                             type: 'sine'
-                        }).connect(waveFilter.frequency);
+                        }).connect(waveLowpass.frequency);
 
+                        // Whisper-soft swell between 0.006 and 0.038 gain (never sounds like static)
                         waveAmpLfo = new Tone.LFO({
-                            frequency: 0.082,
-                            min: 0.045,
-                            max: 0.15,
+                            frequency: 0.075,
+                            min: 0,
+                            max: 0.032,
                             type: 'sine'
                         }).connect(waveGain.gain);
 
@@ -716,12 +729,12 @@
 
                     try {
                         const bar = BEACH_PROGRESSION[barIndex % BEACH_PROGRESSION.length];
-                        const now = Tone.now();
+                        const now = Tone.now() + 0.05;
 
-                        // Soft human-rolled warm chord
+                        // Soft human-rolled warm chord (2.1s hold + 3.3s release fits cleanly in 6.0s bar)
                         bar.chords.forEach((note, idx) => {
-                            const vel = idx === 0 ? 0.46 : 0.32 + Math.random() * 0.08;
-                            beachChordSynth.triggerAttackRelease(note, '1m', now + idx * 0.11, vel);
+                            const vel = idx === 0 ? 0.44 : 0.30 + Math.random() * 0.06;
+                            beachChordSynth.triggerAttackRelease(note, 2.1, now + idx * 0.12, vel);
                         });
 
                         // 2 gentle, unhurried melody notes drifting across the bar
@@ -732,16 +745,16 @@
                         melodyTimers.push(setTimeout(() => {
                             if (!enabled || volumePercent <= 0 || document.hidden) return;
                             try {
-                                beachMelodySynth.triggerAttackRelease(noteA, '2n', Tone.now(), 0.30);
+                                beachMelodySynth.triggerAttackRelease(noteA, 1.4, Tone.now() + 0.03, 0.32);
                             } catch (e) {}
-                        }, 1850 + Math.random() * 450));
+                        }, 1950 + Math.random() * 400));
 
                         melodyTimers.push(setTimeout(() => {
                             if (!enabled || volumePercent <= 0 || document.hidden) return;
                             try {
-                                beachMelodySynth.triggerAttackRelease(noteB, '2n', Tone.now(), 0.24);
+                                beachMelodySynth.triggerAttackRelease(noteB, 1.4, Tone.now() + 0.03, 0.26);
                             } catch (e) {}
-                        }, 3850 + Math.random() * 550));
+                        }, 4000 + Math.random() * 450));
 
                         barIndex++;
                     } catch (err) {
@@ -759,8 +772,8 @@
                     } catch (err) {}
 
                     // Begin first calm chord after a gentle breath
-                    setTimeout(() => scheduleBeachBar(), 350);
-                    beachLoopTimer = setInterval(scheduleBeachBar, 5800);
+                    setTimeout(() => scheduleBeachBar(), 380);
+                    beachLoopTimer = setInterval(scheduleBeachBar, 6000);
                 }
 
                 async function unlockAndPlay(fn, shouldStartBeach = true) {
@@ -773,7 +786,7 @@
                                 await Tone.context.resume();
                             }
                         }
-                        applyMasterGain(0.15);
+                        applyMasterGain(0.16);
                         if (shouldStartBeach && !beachStarted) {
                             startBeachLoop();
                         }
@@ -829,11 +842,11 @@
                     },
                     playWarmOpenChord() {
                         unlockAndPlay(() => {
-                            const now = Tone.now();
+                            const now = Tone.now() + 0.03;
                             // Warm Dmaj9 felt-piano roll
                             const notes = ['D3', 'A3', 'E4', 'F#4'];
                             notes.forEach((note, idx) => {
-                                fxSynth.triggerAttackRelease(note, '2n', now + idx * 0.16, 0.56);
+                                fxSynth.triggerAttackRelease(note, 1.6, now + idx * 0.16, 0.52);
                             });
                         }, true);
                     },
@@ -841,21 +854,21 @@
                         unlockAndPlay(() => {
                             const palette = ['D3', 'F#3', 'A3', 'B3', 'E4'];
                             const note = palette[Math.abs(step) % palette.length];
-                            fxSynth.triggerAttackRelease(note, '4n', Tone.now(), 0.46);
+                            fxSynth.triggerAttackRelease(note, 0.9, Tone.now() + 0.02, 0.44);
                         }, true);
                     },
                     playPurrChord() {
                         unlockAndPlay(() => {
-                            const now = Tone.now();
-                            fxSynth.triggerAttackRelease('A2', '2n', now, 0.40);
-                            fxSynth.triggerAttackRelease('E3', '2n', now + 0.12, 0.34);
+                            const now = Tone.now() + 0.02;
+                            fxSynth.triggerAttackRelease('A2', 1.4, now, 0.38);
+                            fxSynth.triggerAttackRelease('E3', 1.4, now + 0.12, 0.32);
                         }, true);
                     },
                     playToastChord() {
                         unlockAndPlay(() => {
-                            const now = Tone.now();
+                            const now = Tone.now() + 0.02;
                             ['G3', 'B3', 'D4', 'F#4'].forEach((note, idx) => {
-                                fxSynth.triggerAttackRelease(note, '2n', now + idx * 0.13, 0.48);
+                                fxSynth.triggerAttackRelease(note, 1.5, now + idx * 0.13, 0.46);
                             });
                         }, true);
                     }
