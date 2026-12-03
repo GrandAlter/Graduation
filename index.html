@@ -106,8 +106,7 @@
         };
     </script>
 
-    <!-- Tone.js CDN for warm, muffled felt-piano chords (no external audio URLs) -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Pure Native Web Audio API is used below (zero external audio libs, glitch-free on Android) -->
 </head>
 <body class="min-h-[100dvh] w-full overflow-x-hidden overscroll-y-none bg-espresso-950 text-parchment-100 font-sans antialiased selection:bg-champagne-400/30 selection:text-champagne-200 [-webkit-tap-highlight-color:transparent]">
 
@@ -540,50 +539,48 @@
             };
 
             /* ================================================================
-             * 1. CALM BEACH MUSIC, SOFT OCEAN SWELL & WARM FELT-PIANO ENGINE
-             *    Artifact-free coastal chords, twilight melody & ultra-smooth
-             *    band-limited brown-noise surf routed through clean gain staging.
+             * 1. ANDROID-SAFE NATIVE WEB AUDIO BEACH MUSIC & FELT-PIANO ENGINE
+             *    Uses { latencyHint: 'playback' } for large Android buffers,
+             *    zero noise generators, and clean headroom to eliminate static.
              * ================================================================ */
             const MellowAudio = (() => {
                 let enabled = true;
                 let volumePercent = 75;
                 let lastNonZeroVolume = 75;
-                let initialized = false;
+                let ctx = null;
+                let masterGain = null;
+                let musicBus = null;
                 let beachStarted = false;
                 let beachLoopTimer = null;
                 let melodyTimers = [];
                 let barIndex = 0;
 
-                let limiter = null;
-                let compressor = null;
-                let masterGain = null;
-                let spaceDelay = null;
-                let keysFilter = null;
-                let fxSynth = null;
-                let beachChordSynth = null;
-                let beachMelodySynth = null;
-                let waveNoise = null;
-                let waveHighpass = null;
-                let waveLowpass = null;
-                let waveGain = null;
-                let waveFreqLfo = null;
-                let waveAmpLfo = null;
+                // Pure pitch map (Hz) — lowest note stays >= 110Hz so phone speakers never buzz
+                const NOTE_HZ = {
+                    A2: 110.00, B2: 123.47,
+                    D3: 146.83, E3: 164.81, 'F#3': 185.00, G3: 196.00, A3: 220.00, B3: 246.94,
+                    'C#4': 277.18, D4: 293.66, E4: 329.63, 'F#4': 369.99, G4: 392.00, A4: 440.00, B4: 493.88
+                };
 
-                // Dreamy, slow twilight-beach chord progression (Dmaj9 -> Bm9 -> Gmaj9 -> A6sus4)
+                // Slow, warm twilight-beach progression (Dmaj9 -> Bm9 -> Gmaj9 -> A6sus4)
                 const BEACH_PROGRESSION = [
                     {
+                        swell: ['D3', 'A3'],
                         chords: ['D3', 'A3', 'C#4', 'E4', 'F#4'],
                         melody: ['A4', 'F#4', 'E4']
                     },
                     {
+                        swell: ['B2', 'F#3'],
                         chords: ['B2', 'F#3', 'A3', 'C#4', 'D4'],
                         melody: ['F#4', 'D4', 'E4']
                     },
                     {
-                        chords: ['G2', 'D3', 'F#3', 'A3', 'B3'],
+                        swell: ['G3', 'D3'],
+                        chords: ['D3', 'G3', 'B3', 'F#4', 'A4'],
                         melody: ['B4', 'A4', 'F#4']
                     },
                     {
+                        swell: ['A2', 'E3'],
                         chords: ['A2', 'E3', 'F#3', 'B3', 'C#4'],
                         melody: ['E4', 'F#4', 'A4']
                     }
@@ -592,130 +589,144 @@
                 function computeGain(pct) {
                     if (!enabled || pct <= 0) return 0;
                     const norm = Math.max(0, Math.min(1, pct / 100));
-                    // Smooth perceptual volume curve with clean headroom (zero clipping)
-                    return Math.pow(norm, 1.45) * 1.05;
+                    // Clean perceptual curve capped with safe headroom (prevents Android mixer clipping)
+                    return Math.pow(norm, 1.35) * 0.78;
                 }
 
-                function applyMasterGain(rampTime = 0.14) {
-                    if (!masterGain || typeof Tone === 'undefined') return;
+                function applyMasterGain(timeConstant = 0.05) {
+                    if (!ctx || !masterGain) return;
                     try {
+                        const now = ctx.currentTime;
                         const target = computeGain(volumePercent);
-                        masterGain.gain.cancelScheduledValues(Tone.now());
-                        masterGain.gain.rampTo(target, rampTime);
-                    } catch (err) {
-                        // Ignore scheduling errors if audio context is suspended
-                    }
+                        masterGain.gain.cancelScheduledValues(now);
+                        masterGain.gain.setTargetAtTime(target, now, timeConstant);
+                    } catch (err) {}
                 }
 
                 function ensureInit() {
-                    if (initialized) return true;
-                    if (typeof Tone === 'undefined') return false;
+                    if (ctx) return true;
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioCtx) return false;
                     try {
-                        // Smooth mastering chain to keep phone speakers full and crystal-clear
-                        limiter = new Tone.Limiter(-1.5).toDestination();
-                        compressor = new Tone.Compressor({
-                            threshold: -16,
-                            ratio: 3,
-                            attack: 0.04,
-                            release: 0.25
-                        }).connect(limiter);
+                        // 'playback' requests a large hardware audio buffer on Android Chrome,
+                        // preventing buffer-underrun static/crackles while WebGL renders
+                        ctx = new AudioCtx({ latencyHint: 'playback' });
 
-                        masterGain = new Tone.Gain(computeGain(volumePercent)).connect(compressor);
+                        masterGain = ctx.createGain();
+                        masterGain.gain.setValueAtTime(computeGain(volumePercent), ctx.currentTime);
+                        masterGain.connect(ctx.destination);
 
-                        // Warm low-pass filter on keys to keep every note velvety and smooth
-                        keysFilter = new Tone.Filter({
-                            type: 'lowpass',
-                            frequency: 1150,
-                            rolloff: -12,
-                            Q: 0.45
-                        }).connect(masterGain);
+                        // Gentle high-pass (85Hz) keeps phone speakers from rattling on sub-bass
+                        const speakerGuard = ctx.createBiquadFilter();
+                        speakerGuard.type = 'highpass';
+                        speakerGuard.frequency.value = 85;
+                        speakerGuard.Q.value = 0.5;
 
-                        // Clean native stereo ping-pong echo (replaces Freeverb to eliminate grainy static)
-                        spaceDelay = new Tone.PingPongDelay({
-                            delayTime: 0.46,
-                            feedback: 0.22,
-                            wet: 0.22
-                        }).connect(keysFilter);
+                        // Warm low-pass filter gives every chord a cozy, felt-piano sunset tone
+                        const warmFilter = ctx.createBiquadFilter();
+                        warmFilter.type = 'lowpass';
+                        warmFilter.frequency.value = 1150;
+                        warmFilter.Q.value = 0.45;
 
-                        // 1) Interactive warm Rhodes/felt-piano voice (rich fundamental + soft overtones)
-                        fxSynth = new Tone.PolySynth(Tone.Synth, {
-                            maxPolyphony: 10,
-                            oscillator: { type: 'custom', partials: [1, 0.24, 0.06] },
-                            envelope: {
-                                attack: 0.06,
-                                decay: 1.4,
-                                sustain: 0.26,
-                                release: 2.4
-                            }
-                        }).connect(spaceDelay);
-                        fxSynth.volume.value = -8;
+                        // Soft warm echo (lightweight native DelayNode — zero reverb grain)
+                        const delay = ctx.createDelay(1.0);
+                        delay.delayTime.value = 0.44;
+                        const delayTone = ctx.createBiquadFilter();
+                        delayTone.type = 'lowpass';
+                        delayTone.frequency.value = 720;
+                        const delayFeedback = ctx.createGain();
+                        delayFeedback.gain.value = 0.24;
+                        const wetGain = ctx.createGain();
+                        wetGain.gain.value = 0.20;
 
-                        // 2) Slow, mellow sunset-beach chords (zero voice-stealing pops)
-                        beachChordSynth = new Tone.PolySynth(Tone.Synth, {
-                            maxPolyphony: 14,
-                            oscillator: { type: 'custom', partials: [1, 0.18, 0.04] },
-                            envelope: {
-                                attack: 0.45,
-                                decay: 1.9,
-                                sustain: 0.42,
-                                release: 3.3
-                            }
-                        }).connect(spaceDelay);
-                        beachChordSynth.volume.value = -11;
+                        musicBus = ctx.createGain();
+                        musicBus.gain.value = 1.0;
 
-                        // 3) Sparse, calm twilight shoreline melody notes
-                        beachMelodySynth = new Tone.PolySynth(Tone.Synth, {
-                            maxPolyphony: 6,
-                            oscillator: { type: 'sine' },
-                            envelope: {
-                                attack: 0.06,
-                                decay: 1.7,
-                                sustain: 0.12,
-                                release: 2.3
-                            }
-                        }).connect(spaceDelay);
-                        beachMelodySynth.volume.value = -12;
+                        // Dry path
+                        musicBus.connect(speakerGuard);
+                        speakerGuard.connect(warmFilter);
+                        warmFilter.connect(masterGain);
 
-                        // 4) Silky distant ocean swell: brown noise strictly band-limited (65Hz–235Hz)
-                        //    Base gain & frequency are set low so LFOs add cleanly without ever hissing
-                        waveGain = new Tone.Gain(0.006).connect(masterGain);
-                        waveLowpass = new Tone.Filter({
-                            type: 'lowpass',
-                            frequency: 95,
-                            rolloff: -24,
-                            Q: 0.35
-                        }).connect(waveGain);
+                        // Warm echo path
+                        warmFilter.connect(delay);
+                        delay.connect(delayTone);
+                        delayTone.connect(delayFeedback);
+                        delayFeedback.connect(delay);
+                        delayTone.connect(wetGain);
+                        wetGain.connect(masterGain);
 
-                        waveHighpass = new Tone.Filter({
-                            type: 'highpass',
-                            frequency: 65,
-                            rolloff: -12,
-                            Q: 0.4
-                        }).connect(waveLowpass);
-
-                        waveNoise = new Tone.Noise('brown').connect(waveHighpass);
-
-                        // Slow ~13-second breathing tide swell: sweeps gently between 95Hz and 235Hz
-                        waveFreqLfo = new Tone.LFO({
-                            frequency: 0.075,
-                            min: 0,
-                            max: 140,
-                            type: 'sine'
-                        }).connect(waveLowpass.frequency);
-
-                        // Whisper-soft swell between 0.006 and 0.038 gain (never sounds like static)
-                        waveAmpLfo = new Tone.LFO({
-                            frequency: 0.075,
-                            min: 0,
-                            max: 0.032,
-                            type: 'sine'
-                        }).connect(waveGain.gain);
-
-                        initialized = true;
                         return true;
                     } catch (err) {
                         return false;
                     }
+                }
+
+                /**
+                 * Synthesizes a single pure, click-free warm Rhodes/felt-piano note.
+                 * Every oscillator fades cleanly in and out to avoid zero-crossing pops.
+                 */
+                function playWarmTone(noteName, startOffset, duration, peakGain, options = {}) {
+                    if (!ctx || !musicBus) return;
+                    const freq = NOTE_HZ[noteName];
+                    if (!freq) return;
+
+                    try {
+                        const start = ctx.currentTime + Math.max(0.015, startOffset);
+                        const attack = options.attack || 0.08;
+                        const harmonic = options.harmonic !== undefined ? options.harmonic : 0.16;
+                        const end = start + Math.max(attack + 0.15, duration);
+
+                        const env = ctx.createGain();
+                        env.gain.setValueAtTime(0.0001, start);
+                        env.gain.linearRampToValueAtTime(peakGain, start + attack);
+                        env.gain.exponentialRampToValueAtTime(Math.max(0.0002, peakGain * 0.42), start + attack + (end - start - attack) * 0.48);
+                        env.gain.exponentialRampToValueAtTime(0.0001, end);
+                        env.connect(musicBus);
+
+                        const osc1 = ctx.createOscillator();
+                        osc1.type = 'sine';
+                        osc1.frequency.setValueAtTime(freq, start);
+                        osc1.connect(env);
+                        osc1.start(start);
+                        osc1.stop(end + 0.04);
+
+                        let osc2 = null;
+                        let overtoneGain = null;
+                        if (harmonic > 0) {
+                            osc2 = ctx.createOscillator();
+                            osc2.type = 'sine';
+                            osc2.frequency.setValueAtTime(freq * 2, start);
+                            overtoneGain = ctx.createGain();
+                            overtoneGain.gain.setValueAtTime(harmonic, start);
+                            overtoneGain.gain.exponentialRampToValueAtTime(0.001, start + attack + (end - start) * 0.55);
+                            osc2.connect(overtoneGain);
+                            overtoneGain.connect(env);
+                            osc2.start(start);
+                            osc2.stop(end + 0.04);
+                        }
+
+                        osc1.onended = () => {
+                            try {
+                                osc1.disconnect();
+                                if (osc2) osc2.disconnect();
+                                if (overtoneGain) overtoneGain.disconnect();
+                                env.disconnect();
+                            } catch (e) {}
+                        };
+                    } catch (err) {}
+                }
+
+                /**
+                 * Pure harmonic tide-swell pad (zero noise static) — breathes gently like calm waves.
+                 */
+                function playTideSwell(notes, duration) {
+                    if (!ctx || !musicBus) return;
+                    notes.forEach((n, idx) => {
+                        playWarmTone(n, 0.08 + idx * 0.15, duration, 0.048, {
+                            attack: 2.2,
+                            harmonic: 0
+                        });
+                    });
                 }
 
                 function clearMelodyTimers() {
@@ -725,85 +736,77 @@
 
                 function scheduleBeachBar() {
                     if (!beachStarted || !enabled || volumePercent <= 0 || document.hidden) return;
-                    if (!beachChordSynth || !beachMelodySynth) return;
+                    if (!ctx || ctx.state !== 'running') return;
 
-                    try {
-                        const bar = BEACH_PROGRESSION[barIndex % BEACH_PROGRESSION.length];
-                        const now = Tone.now() + 0.05;
+                    const bar = BEACH_PROGRESSION[barIndex % BEACH_PROGRESSION.length];
 
-                        // Soft human-rolled warm chord (2.1s hold + 3.3s release fits cleanly in 6.0s bar)
-                        bar.chords.forEach((note, idx) => {
-                            const vel = idx === 0 ? 0.44 : 0.30 + Math.random() * 0.06;
-                            beachChordSynth.triggerAttackRelease(note, 2.1, now + idx * 0.12, vel);
+                    // Soft breathing harmonic tide swell underneath
+                    playTideSwell(bar.swell, 6.0);
+
+                    // Unhurried, human-rolled sunset-beach chord
+                    bar.chords.forEach((note, idx) => {
+                        const gain = idx === 0 ? 0.068 : 0.048 + Math.random() * 0.008;
+                        playWarmTone(note, 0.06 + idx * 0.14, 5.1, gain, {
+                            attack: 0.34,
+                            harmonic: 0.14
                         });
+                    });
 
-                        // 2 gentle, unhurried melody notes drifting across the bar
-                        clearMelodyTimers();
-                        const noteA = bar.melody[barIndex % bar.melody.length];
-                        const noteB = bar.melody[(barIndex + 1) % bar.melody.length];
+                    // 2 gentle shoreline melody notes drifting over the bar
+                    clearMelodyTimers();
+                    const noteA = bar.melody[barIndex % bar.melody.length];
+                    const noteB = bar.melody[(barIndex + 1) % bar.melody.length];
 
-                        melodyTimers.push(setTimeout(() => {
-                            if (!enabled || volumePercent <= 0 || document.hidden) return;
-                            try {
-                                beachMelodySynth.triggerAttackRelease(noteA, 1.4, Tone.now() + 0.03, 0.32);
-                            } catch (e) {}
-                        }, 1950 + Math.random() * 400));
+                    melodyTimers.push(setTimeout(() => {
+                        if (!enabled || volumePercent <= 0 || document.hidden) return;
+                        playWarmTone(noteA, 0.03, 2.5, 0.068, { attack: 0.05, harmonic: 0.10 });
+                    }, 2050 + Math.random() * 350));
 
-                        melodyTimers.push(setTimeout(() => {
-                            if (!enabled || volumePercent <= 0 || document.hidden) return;
-                            try {
-                                beachMelodySynth.triggerAttackRelease(noteB, 1.4, Tone.now() + 0.03, 0.26);
-                            } catch (e) {}
-                        }, 4000 + Math.random() * 450));
+                    melodyTimers.push(setTimeout(() => {
+                        if (!enabled || volumePercent <= 0 || document.hidden) return;
+                        playWarmTone(noteB, 0.03, 2.5, 0.056, { attack: 0.05, harmonic: 0.10 });
+                    }, 4150 + Math.random() * 350));
 
-                        barIndex++;
-                    } catch (err) {
-                        // Silently skip bar on audio scheduling hiccup
-                    }
+                    barIndex++;
                 }
 
                 function startBeachLoop() {
                     if (beachStarted) return;
                     beachStarted = true;
-                    try {
-                        if (waveNoise && waveNoise.state !== 'started') waveNoise.start();
-                        if (waveFreqLfo && waveFreqLfo.state !== 'started') waveFreqLfo.start();
-                        if (waveAmpLfo && waveAmpLfo.state !== 'started') waveAmpLfo.start();
-                    } catch (err) {}
-
-                    // Begin first calm chord after a gentle breath
-                    setTimeout(() => scheduleBeachBar(), 380);
-                    beachLoopTimer = setInterval(scheduleBeachBar, 6000);
+                    setTimeout(() => scheduleBeachBar(), 320);
+                    beachLoopTimer = setInterval(scheduleBeachBar, 6200);
                 }
 
                 async function unlockAndPlay(fn, shouldStartBeach = true) {
                     if (!enabled || volumePercent <= 0) return;
                     if (!ensureInit()) return;
                     try {
-                        if (Tone.context.state !== 'running') {
-                            await Tone.start();
-                            if (Tone.context.state === 'suspended' && Tone.context.resume) {
-                                await Tone.context.resume();
-                            }
+                        if (ctx.state === 'suspended') {
+                            await ctx.resume();
                         }
-                        applyMasterGain(0.16);
+                        applyMasterGain(0.06);
                         if (shouldStartBeach && !beachStarted) {
                             startBeachLoop();
                         }
                         if (typeof fn === 'function') fn();
-                    } catch (err) {
-                        // Silently ignore audio autoplay restrictions
-                    }
+                    } catch (err) {}
                 }
 
-                // Gracefully fade audio out when Meta locks her phone or switches tabs on Android
+                // Gracefully fade & suspend audio when Meta locks her Android phone or switches tabs
                 document.addEventListener('visibilitychange', () => {
-                    if (!initialized || !masterGain) return;
+                    if (!ctx || !masterGain) return;
                     try {
                         if (document.hidden) {
-                            masterGain.gain.rampTo(0, 0.35);
+                            masterGain.gain.setTargetAtTime(0, ctx.currentTime, 0.08);
+                            setTimeout(() => {
+                                if (document.hidden && ctx && ctx.state === 'running') {
+                                    ctx.suspend().catch(() => {});
+                                }
+                            }, 280);
                         } else if (enabled && volumePercent > 0) {
-                            masterGain.gain.rampTo(computeGain(volumePercent), 0.6);
+                            ctx.resume().then(() => {
+                                applyMasterGain(0.18);
+                            }).catch(() => {});
                         }
                     } catch (err) {}
                 });
@@ -820,14 +823,14 @@
                             unlockAndPlay(null, true);
                         } else {
                             enabled = false;
-                            applyMasterGain(0.12);
+                            applyMasterGain(0.04);
                         }
                         return { enabled, volume: volumePercent };
                     },
                     toggle() {
                         if (enabled && volumePercent > 0) {
                             enabled = false;
-                            applyMasterGain(0.18);
+                            applyMasterGain(0.06);
                         } else {
                             enabled = true;
                             if (volumePercent <= 0) {
@@ -842,11 +845,11 @@
                     },
                     playWarmOpenChord() {
                         unlockAndPlay(() => {
-                            const now = Tone.now() + 0.03;
-                            // Warm Dmaj9 felt-piano roll
-                            const notes = ['D3', 'A3', 'E4', 'F#4'];
-                            notes.forEach((note, idx) => {
-                                fxSynth.triggerAttackRelease(note, 1.6, now + idx * 0.16, 0.52);
+                            ['D3', 'A3', 'E4', 'F#4'].forEach((note, idx) => {
+                                playWarmTone(note, 0.02 + idx * 0.15, 2.8, 0.085, {
+                                    attack: 0.06,
+                                    harmonic: 0.20
+                                });
                             });
                         }, true);
                     },
@@ -854,21 +857,22 @@
                         unlockAndPlay(() => {
                             const palette = ['D3', 'F#3', 'A3', 'B3', 'E4'];
                             const note = palette[Math.abs(step) % palette.length];
-                            fxSynth.triggerAttackRelease(note, 0.9, Tone.now() + 0.02, 0.44);
+                            playWarmTone(note, 0.02, 1.9, 0.082, { attack: 0.04, harmonic: 0.18 });
                         }, true);
                     },
                     playPurrChord() {
                         unlockAndPlay(() => {
-                            const now = Tone.now() + 0.02;
-                            fxSynth.triggerAttackRelease('A2', 1.4, now, 0.38);
-                            fxSynth.triggerAttackRelease('E3', 1.4, now + 0.12, 0.32);
+                            playWarmTone('A2', 0.02, 2.0, 0.075, { attack: 0.10, harmonic: 0.08 });
+                            playWarmTone('E3', 0.14, 2.0, 0.068, { attack: 0.10, harmonic: 0.08 });
                         }, true);
                     },
                     playToastChord() {
                         unlockAndPlay(() => {
-                            const now = Tone.now() + 0.02;
                             ['G3', 'B3', 'D4', 'F#4'].forEach((note, idx) => {
-                                fxSynth.triggerAttackRelease(note, 1.5, now + idx * 0.13, 0.46);
+                                playWarmTone(note, 0.02 + idx * 0.12, 2.6, 0.082, {
+                                    attack: 0.05,
+                                    harmonic: 0.20
+                                });
                             });
                         }, true);
                     }
@@ -893,8 +897,8 @@
                 });
                 if (!gl) return { setTargetIntensity: () => {} };
 
-                // Scale point density gently on phones so Android Chrome stays at a fluid 60fps
-                const DENSITY_SCALE = IS_MOBILE ? 0.44 : 1.0;
+                // Lighter point count on phones keeps Android's audio buffer completely glitch-free
+                const DENSITY_SCALE = IS_MOBILE ? 0.30 : 1.0;
                 const TAU = Math.PI * 2;
                 const GOLDEN_ANGLE = 2.399963229728653;
 
@@ -1387,7 +1391,7 @@
 
                     let made = 0;
                     let guard = 0;
-                    const maxConn = IS_MOBILE ? 2200 : 4800;
+                    const maxConn = IS_MOBILE ? 1500 : 4800;
                     while (made < maxConn && guard++ < 160000) {
                         const a = surfSamples[(rand() * surfSamples.length) | 0];
                         const row = bins.get(Math.floor(a[1] / bh) + ((rand() * 3) | 0) - 1);
@@ -1548,6 +1552,8 @@
                 let paused = false;
                 let t = 0;
                 let last = performance.now();
+                let lastDraw = 0;
+                const MIN_FRAME_MS = IS_MOBILE ? 32 : 0; // ~30fps cap on Android leaves ample CPU for clean audio
                 let currentIntensity = 0.86;
                 let targetIntensity = 0.86;
 
@@ -1559,6 +1565,14 @@
                 });
 
                 function renderLoop(now) {
+                    requestAnimationFrame(renderLoop);
+                    if (document.hidden) {
+                        last = now;
+                        return;
+                    }
+                    if (MIN_FRAME_MS && (now - lastDraw) < MIN_FRAME_MS) return;
+                    lastDraw = now;
+
                     const dt = Math.min(0.05, (now - last) / 1000);
                     last = now;
                     if (!paused) t += dt;
@@ -1589,8 +1603,8 @@
                         ? Math.min(6 / 2.05, (6 * asp) / 1.48)
                         : Math.min(6 / 2.05, (6 * asp) / 1.85);
                     gl.uniform1f(U.uF, fovScale);
-                    const basePs = (Math.min(cv.height, cv.width * 1.2) / 900) * (IS_MOBILE ? 3.2 : 2.45);
-                    gl.uniform1f(U.uPs, Math.max(IS_MOBILE ? 2.1 : 1.6, basePs));
+                    const basePs = (Math.min(cv.height, cv.width * 1.2) / 900) * (IS_MOBILE ? 3.55 : 2.45);
+                    gl.uniform1f(U.uPs, Math.max(IS_MOBILE ? 2.4 : 1.6, basePs));
                     gl.uniform1f(U.uHair, 1.0 + 0.42 * Math.sin(t * 0.55));
                     gl.uniform1f(U.uIntensity, currentIntensity);
 
@@ -1612,8 +1626,6 @@
                     gl.uniform1f(U.uBias, 0.004);
                     bindBuf(B.hair);
                     gl.drawArrays(gl.LINES, 0, B.hair.n);
-
-                    requestAnimationFrame(renderLoop);
                 }
 
                 requestAnimationFrame(renderLoop);
@@ -1686,12 +1698,18 @@
                             r: 1.2 + Math.random() * 2.2,
                             life: 1.0,
                             decay: 0.012 + Math.random() * 0.014,
-                            color: colors[(Math.random() * 4) | 0]
+                            color: colors[(Math.random() * colors.length) | 0]
                         });
                     }
                 }
 
-                function tick() {
+                let emberLastDraw = 0;
+                function tick(now) {
+                    requestAnimationFrame(tick);
+                    if (document.hidden) return;
+                    if (IS_MOBILE && (now - emberLastDraw) < 32) return;
+                    emberLastDraw = now;
+
                     ctx.clearRect(0, 0, w, h);
 
                     // Slow candlelit embers drifting upward
@@ -1732,7 +1750,6 @@
                     }
 
                     ctx.globalAlpha = 1;
-                    requestAnimationFrame(tick);
                 }
 
                 requestAnimationFrame(tick);
